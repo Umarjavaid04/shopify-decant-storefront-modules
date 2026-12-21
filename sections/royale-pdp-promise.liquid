@@ -1,0 +1,410 @@
+{% comment %}
+  Section contract.
+  Full-width burgundy brand-promise band for product pages, placed below the
+  main product area. Renders only for applicable decant products by default.
+  Stable anchor id: royale-pdp-promise (for trust-panel "Read our promise").
+  @example
+  <!-- Product template: after product-information, before recommendations -->
+{% endcomment %}
+
+{% liquid
+  assign product_ref = product
+  if product_ref == blank
+    assign product_ref = closest.product
+  endif
+
+  capture applicable_flag
+    render 'royale-decant-applicable', product: product_ref
+  endcapture
+  assign applicable_flag = applicable_flag | strip
+
+  assign show_section = false
+  case section.settings.visibility
+    when 'always'
+      assign show_section = true
+    when 'decants_only'
+      if applicable_flag == '1'
+        assign show_section = true
+      endif
+    else
+      assign show_section = false
+  endcase
+%}
+
+{% if show_section %}
+  <section
+    id="royale-pdp-promise"
+    class="royale-pdp-promise shopify-section-royale-pdp-promise"
+    aria-labelledby="royale-pdp-promise-heading-{{ section.id }}"
+    data-royale-pdp-promise
+    style="
+      --royale-promise-bg: {{ section.settings.background_color }};
+      --royale-promise-heading: {{ section.settings.heading_color }};
+      --royale-promise-body: {{ section.settings.body_color }};
+      --royale-promise-number: {{ section.settings.number_color }};
+      --royale-promise-divider: {{ section.settings.divider_color }};
+      --royale-promise-pad-block: {{ section.settings.padding_block }}px;
+    "
+  >
+    <div class="royale-pdp-promise__inner page-width">
+      {% if section.settings.heading != blank %}
+        <h2
+          id="royale-pdp-promise-heading-{{ section.id }}"
+          class="royale-pdp-promise__heading"
+        >
+          {{ section.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+      <ol class="royale-pdp-promise__columns list-unstyled">
+        {% if section.settings.column_1_title != blank or section.settings.column_1_text != blank %}
+          <li class="royale-pdp-promise__column">
+            <p class="royale-pdp-promise__number" aria-hidden="true">01</p>
+            {% if section.settings.column_1_title != blank %}
+              <h3 class="royale-pdp-promise__title">{{ section.settings.column_1_title | escape }}</h3>
+            {% endif %}
+            {% if section.settings.column_1_text != blank %}
+              <p class="royale-pdp-promise__text">{{ section.settings.column_1_text | escape }}</p>
+            {% endif %}
+          </li>
+        {% endif %}
+
+        {% if section.settings.column_2_title != blank or section.settings.column_2_text != blank %}
+          <li class="royale-pdp-promise__column">
+            <p class="royale-pdp-promise__number" aria-hidden="true">02</p>
+            {% if section.settings.column_2_title != blank %}
+              <h3 class="royale-pdp-promise__title">{{ section.settings.column_2_title | escape }}</h3>
+            {% endif %}
+            {% if section.settings.column_2_text != blank %}
+              <p class="royale-pdp-promise__text">{{ section.settings.column_2_text | escape }}</p>
+            {% endif %}
+          </li>
+        {% endif %}
+
+        {% if section.settings.column_3_title != blank or section.settings.column_3_text != blank %}
+          <li class="royale-pdp-promise__column">
+            <p class="royale-pdp-promise__number" aria-hidden="true">03</p>
+            {% if section.settings.column_3_title != blank %}
+              <h3 class="royale-pdp-promise__title">{{ section.settings.column_3_title | escape }}</h3>
+            {% endif %}
+            {% if section.settings.column_3_text != blank %}
+              <p class="royale-pdp-promise__text">{{ section.settings.column_3_text | escape }}</p>
+            {% endif %}
+          </li>
+        {% endif %}
+      </ol>
+    </div>
+  </section>
+{% endif %}
+
+{% stylesheet %}
+  .royale-pdp-promise {
+    --royale-promise-bg: #681c28;
+    --royale-promise-heading: #f9f6f0;
+    --royale-promise-body: #f0e8df;
+    --royale-promise-number: #c4a574;
+    --royale-promise-divider: rgb(249 246 240 / 0.22);
+    --royale-promise-pad-block: 64px;
+    background-color: var(--royale-promise-bg);
+    color: var(--royale-promise-body);
+    scroll-margin-block-start: calc(var(--header-group-height, var(--header-height, 0px)) + 1rem);
+  }
+
+  .royale-pdp-promise__inner {
+    display: grid;
+    gap: 2rem 3rem;
+    padding-block: var(--royale-promise-pad-block);
+    padding-inline: var(--page-margin, 1.25rem);
+    box-sizing: border-box;
+  }
+
+  .royale-pdp-promise__heading {
+    margin: 0;
+    max-width: 12ch;
+    color: var(--royale-promise-heading);
+    font-family: var(--font-heading--family, var(--font-body--family));
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .royale-pdp-promise__columns {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0;
+  }
+
+  .royale-pdp-promise__column {
+    min-width: 0;
+    padding-block: 0;
+  }
+
+  .royale-pdp-promise__number {
+    margin: 0 0 0.65rem;
+    color: var(--royale-promise-number);
+    font-family: var(--font-heading--family, var(--font-body--family));
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .royale-pdp-promise__title {
+    margin: 0 0 0.55rem;
+    color: var(--royale-promise-heading);
+    font-family: var(--font-heading--family, var(--font-body--family));
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .royale-pdp-promise__text {
+    margin: 0;
+    color: var(--royale-promise-body);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    max-width: 36ch;
+  }
+
+  @media screen and (min-width: 990px) {
+    .royale-pdp-promise__inner {
+      grid-template-columns: minmax(12rem, 0.9fr) minmax(0, 1.6fr);
+      align-items: start;
+      gap: 3rem 4rem;
+    }
+
+    .royale-pdp-promise__columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .royale-pdp-promise__column {
+      padding-inline: 1.25rem;
+    }
+
+    .royale-pdp-promise__column:first-child {
+      padding-inline-start: 0;
+    }
+
+    .royale-pdp-promise__column:last-child {
+      padding-inline-end: 0;
+    }
+
+    .royale-pdp-promise__column + .royale-pdp-promise__column {
+      border-inline-start: 1px solid var(--royale-promise-divider);
+    }
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .royale-pdp-promise__inner {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .royale-pdp-promise__heading {
+      max-width: 16ch;
+    }
+
+    .royale-pdp-promise__columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .royale-pdp-promise__column {
+      padding-inline: 0.85rem;
+    }
+
+    .royale-pdp-promise__column:first-child {
+      padding-inline-start: 0;
+    }
+
+    .royale-pdp-promise__column:last-child {
+      padding-inline-end: 0;
+    }
+
+    .royale-pdp-promise__column + .royale-pdp-promise__column {
+      border-inline-start: 1px solid var(--royale-promise-divider);
+    }
+
+    .royale-pdp-promise__text {
+      max-width: none;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .royale-pdp-promise {
+      --royale-promise-pad-block: 48px;
+    }
+
+    .royale-pdp-promise__inner {
+      gap: 1.5rem;
+    }
+
+    .royale-pdp-promise__heading {
+      max-width: none;
+      font-size: clamp(1.75rem, 7vw, 2.15rem);
+    }
+
+    .royale-pdp-promise__columns {
+      grid-template-columns: 1fr;
+    }
+
+    .royale-pdp-promise__column {
+      padding-block: 1.1rem;
+    }
+
+    .royale-pdp-promise__column + .royale-pdp-promise__column {
+      border-block-start: 1px solid var(--royale-promise-divider);
+    }
+
+    .royale-pdp-promise__text {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .royale-pdp-promise,
+    .royale-pdp-promise * {
+      scroll-behavior: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.royale_pdp_promise",
+  "tag": "div",
+  "class": "section-royale-pdp-promise",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "visibility",
+      "label": "t:settings.royale_pdp_trust_visibility",
+      "options": [
+        {
+          "value": "decants_only",
+          "label": "t:options.royale_pdp_trust_decants_only"
+        },
+        {
+          "value": "always",
+          "label": "t:options.royale_pdp_trust_always"
+        },
+        {
+          "value": "never",
+          "label": "t:options.royale_pdp_trust_never"
+        }
+      ],
+      "default": "decants_only"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Your fragrance. Our promise."
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_promise_column_1"
+    },
+    {
+      "type": "text",
+      "id": "column_1_title",
+      "label": "t:settings.royale_pdp_promise_column_title",
+      "default": "Authentic from the source"
+    },
+    {
+      "type": "textarea",
+      "id": "column_1_text",
+      "label": "t:settings.royale_pdp_promise_column_text",
+      "default": "Every decant begins with genuine fragrance from the original retail bottle."
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_promise_column_2"
+    },
+    {
+      "type": "text",
+      "id": "column_2_title",
+      "label": "t:settings.royale_pdp_promise_column_title",
+      "default": "Care in every detail"
+    },
+    {
+      "type": "textarea",
+      "id": "column_2_text",
+      "label": "t:settings.royale_pdp_promise_column_text",
+      "default": "Carefully hand-decanted and clearly labelled."
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_promise_column_3"
+    },
+    {
+      "type": "text",
+      "id": "column_3_title",
+      "label": "t:settings.royale_pdp_promise_column_title",
+      "default": "Packed for its journey"
+    },
+    {
+      "type": "textarea",
+      "id": "column_3_text",
+      "label": "t:settings.royale_pdp_promise_column_text",
+      "default": "Protective packaging helps your fragrance arrive safely. Questions about your order? Our team is here to help."
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#681C28"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "t:settings.royale_pdp_promise_heading_color",
+      "default": "#F9F6F0"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "t:settings.text_color",
+      "default": "#F0E8DF"
+    },
+    {
+      "type": "color",
+      "id": "number_color",
+      "label": "t:settings.royale_pdp_promise_number_color",
+      "default": "#C4A574"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "t:settings.divider_color",
+      "default": "#F9F6F038"
+    },
+    {
+      "type": "range",
+      "id": "padding_block",
+      "label": "t:settings.padding",
+      "min": 32,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_pdp_promise",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

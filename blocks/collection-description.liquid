@@ -1,0 +1,31 @@
+{%- doc -%}
+  Collection page description for the shared collection template heading.
+  Hidden on the New Releases collection so the long intro is not shown there,
+  without clearing the collection description in admin or SEO metadata.
+{%- enddoc -%}
+
+{% liquid
+  assign show_description = true
+  if collection != blank and collection.handle == 'new-releases'
+    assign show_description = false
+  endif
+%}
+
+{% if show_description and collection.description != blank %}
+  <div class="collection-description spacing-style text-block rte" {{ block.shopify_attributes }}>
+    {{ collection.description }}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Collection description",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Collection description"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,152 @@
+{% comment %}
+  Section contract.
+  Cart recommendation rows for Section Rendering / Product Recommendations API.
+  Rendered via /recommendations/products?section_id=cart-recommendations&product_id=…
+  Related products first; fill remaining slots from the fallback collection.
+  @example
+  <!-- Fetched by assets/cart-recommendations.js when the cart has items -->
+{% endcomment %}
+
+{% liquid
+  assign limit = settings.cart_recommendations_limit | default: 6
+  if limit < 3
+    assign limit = 3
+  endif
+  if limit > 8
+    assign limit = 8
+  endif
+
+  assign heading = settings.cart_recommendations_heading | default: 'Add a little discovery'
+  assign fallback_collection = settings.cart_recommendations_fallback_collection
+  assign support_fallback = 'content.cart_discovery_fallback' | t
+  assign swipe_label = 'content.cart_discovery_swipe' | t
+  assign view_all_url = settings.cart_recommendations_view_all_link | default: routes.all_products_collection_url
+  if view_all_url == blank
+    assign view_all_url = routes.all_products_collection_url | default: '/collections/all'
+  endif
+
+  assign cart_product_ids = ''
+  for item in cart.items
+    assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+  endfor
+
+  assign rendered_count = 0
+  assign seen_product_ids = ''
+  assign min_price_cents = blank
+%}
+
+<div
+  id="shopify-section-cart-recommendations"
+  class="shopify-section"
+  data-cart-rec-section
+>
+  <div class="cart-rec__inner" data-cart-rec-inner>
+    <header class="cart-rec__header">
+      <h3 class="cart-rec__heading">{{ heading | escape }}</h3>
+      {%- capture list_items -%}
+        {%- if recommendations.performed and recommendations.products_count > 0 -%}
+          {%- for product in recommendations.products -%}
+            {%- liquid
+              assign in_cart = false
+              for item in cart.items
+                if item.product_id == product.id
+                  assign in_cart = true
+                  break
+                endif
+              endfor
+              assign already_seen = false
+              assign seen_token = product.id | append: ','
+              if seen_product_ids contains seen_token
+                assign already_seen = true
+              endif
+
+              assign product_min = blank
+              if in_cart == false and already_seen == false
+                for variant in product.variants
+                  if variant.available
+                    if product_min == blank or variant.price < product_min
+                      assign product_min = variant.price
+                    endif
+                  endif
+                endfor
+              endif
+            -%}
+            {%- if in_cart == false and already_seen == false and product_min != blank and rendered_count < limit -%}
+              {% render 'cart-rec-product', product: product, id_prefix: 'cart-rec-api' %}
+              {%- if min_price_cents == blank or product_min < min_price_cents -%}
+                {%- assign min_price_cents = product_min -%}
+              {%- endif -%}
+              {%- assign rendered_count = rendered_count | plus: 1 -%}
+              {%- assign seen_product_ids = seen_product_ids | append: seen_token -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if rendered_count < limit and fallback_collection != blank -%}
+          {%- for product in fallback_collection.products -%}
+            {%- liquid
+              assign in_cart = false
+              for item in cart.items
+                if item.product_id == product.id
+                  assign in_cart = true
+                  break
+                endif
+              endfor
+              assign already_seen = false
+              assign seen_token = product.id | append: ','
+              if seen_product_ids contains seen_token
+                assign already_seen = true
+              endif
+
+              assign product_min = blank
+              if in_cart == false and already_seen == false
+                for variant in product.variants
+                  if variant.available
+                    if product_min == blank or variant.price < product_min
+                      assign product_min = variant.price
+                    endif
+                  endif
+                endfor
+              endif
+            -%}
+            {%- if in_cart == false and already_seen == false and product_min != blank and rendered_count < limit -%}
+              {% render 'cart-rec-product', product: product, id_prefix: 'cart-rec-api' %}
+              {%- if min_price_cents == blank or product_min < min_price_cents -%}
+                {%- assign min_price_cents = product_min -%}
+              {%- endif -%}
+              {%- assign rendered_count = rendered_count | plus: 1 -%}
+              {%- assign seen_product_ids = seen_product_ids | append: seen_token -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- if rendered_count > 0 -%}
+          {% render 'cart-rec-view-all', url: view_all_url %}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- liquid
+        if min_price_cents != blank
+          assign min_price_money = min_price_cents | money
+          assign support = 'content.cart_discovery_starting_at' | t: price: min_price_money
+        else
+          assign support = support_fallback
+        endif
+      -%}
+      <p class="cart-rec__support" data-cart-rec-support>{{ support | escape }}</p>
+      <p class="cart-rec__swipe" data-cart-rec-swipe hidden>
+        <span data-cart-rec-swipe-text>{{ swipe_label | escape }}</span>
+        <span class="cart-rec__swipe-arrow" aria-hidden="true">→</span>
+      </p>
+    </header>
+    <div class="cart-rec__list" data-cart-rec-list tabindex="0" role="list" aria-label="{{ heading | escape }}">
+      {{ list_items }}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart recommendations",
+  "settings": []
+}
+{% endschema %}

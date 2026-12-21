@@ -1,0 +1,545 @@
+{%- comment -%}
+  Royale Decants homepage hero — mobile first.
+  Phone: eyebrow → headline → copy → one full-width primary CTA (+ quiet secondary) → rating →
+  photo card with a floating offer card → compact 2×2 trust grid.
+  Desktop (≥990px): copy left, photo right; trust row in four columns below.
+{%- endcomment -%}
+
+{%- assign img = section.settings.image -%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap"
+>
+
+<section class="rd-hero" aria-labelledby="rd-hero-title-{{ section.id }}">
+  <div class="rd-hero__inner">
+    <div class="rd-hero__copy">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="rd-hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      <h1 class="rd-hero__title" id="rd-hero-title-{{ section.id }}">{{ section.settings.heading | escape }}</h1>
+
+      {%- if section.settings.text != blank -%}
+        <p class="rd-hero__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+
+      <div class="rd-hero__ctas">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="rd-hero__btn rd-hero__btn--primary" href="{{ section.settings.primary_link | default: '/collections/bundles-discovery-sets' }}">
+            {{- section.settings.primary_label | escape -}}
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4.5L15.5 10 11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="rd-hero__btn rd-hero__btn--secondary" href="{{ section.settings.secondary_link | default: routes.all_products_collection_url }}">
+            {{- section.settings.secondary_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- liquid
+        assign rd_count = shop.metafields.judgeme.all_reviews_count | plus: 0
+        assign rd_rating = shop.metafields.judgeme.all_reviews_rating | plus: 0 | round: 1 | append: ''
+        unless rd_rating contains '.'
+          assign rd_rating = rd_rating | append: '.0'
+        endunless
+      -%}
+      {%- if rd_count > 0 -%}
+        <p class="rd-hero__rating">
+          <span class="rd-hero__stars" aria-hidden="true">★★★★★</span>
+          <span><strong>{{ rd_rating }}</strong> out of 5 from <strong>{{ rd_count }}</strong> verified {% if rd_count == 1 %}review{% else %}reviews{% endif %}</span>
+          <a class="rd-hero__rating-link" href="#reviews" onclick="var r=document.querySelector('[id$=royale_reviews_strip_home]');if(r){event.preventDefault();r.scrollIntoView({behavior:'smooth',block:'start'});}">Read reviews</a>
+        </p>
+      {%- elsif section.settings.rating_text != blank -%}
+        <p class="rd-hero__rating">
+          <span class="rd-hero__stars" aria-hidden="true">★★★★★</span>
+          <span>{{ section.settings.rating_text }}</span>
+        </p>
+      {%- endif -%}
+    </div>
+
+    <div class="rd-hero__media">
+      <div class="rd-hero__photo">
+        {%- if img != blank -%}
+          {{
+            img
+            | image_url: width: 1600
+            | image_tag:
+              widths: '480, 720, 960, 1200, 1600',
+              sizes: '(min-width: 990px) 46vw, calc(100vw - 32px)',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'rd-hero__img',
+              alt: img.alt | default: section.settings.image_alt
+          }}
+        {%- else -%}
+          <div class="rd-hero__placeholder" aria-hidden="true">
+            <svg viewBox="0 0 260 180" fill="none">
+              <g stroke="#a5803b" stroke-width="2.4">
+                <rect x="58" y="78" width="26" height="82" rx="7"/><rect x="62" y="66" width="18" height="12" rx="2"/>
+                <rect x="98" y="66" width="28" height="94" rx="7"/><rect x="103" y="53" width="18" height="13" rx="2"/>
+                <rect x="140" y="54" width="30" height="106" rx="7"/><rect x="146" y="40" width="18" height="14" rx="2"/>
+                <rect x="184" y="36" width="34" height="124" rx="8"/><rect x="191" y="20" width="20" height="16" rx="2"/>
+                <path d="M40 162h200" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.card_title != blank -%}
+        <a class="rd-hero__card" href="{{ section.settings.card_link | default: routes.all_products_collection_url }}">
+          {%- if section.settings.card_eyebrow != blank -%}
+            <span class="rd-hero__card-eyebrow">{{ section.settings.card_eyebrow | escape }}</span>
+          {%- endif -%}
+          <span class="rd-hero__card-title">{{ section.settings.card_title | escape }}</span>
+          {%- if section.settings.card_text != blank -%}
+            <span class="rd-hero__card-text">{{ section.settings.card_text | escape }}</span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <ul class="rd-hero__trust" role="list">
+      {%- for block in section.blocks -%}
+        <li class="rd-hero__trust-item" {{ block.shopify_attributes }}>
+          <span class="rd-hero__trust-icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'atomizer' -%}
+                <svg viewBox="0 0 24 24" fill="none"><path d="M11 2.75h2M10.25 4.25h3.5c.55 0 1 .45 1 1v1.1H9.25v-1.1c0-.55.45-1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.75 6.35h4.5l.85 1.4v11.1c0 .97-.78 1.75-1.75 1.75h-2.7c-.97 0-1.75-.78-1.75-1.75V7.75l.85-1.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.75 10.25h2.5M10.75 13.25h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              {%- when 'gift' -%}
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3.75" y="8.75" width="16.5" height="4" rx="1" stroke="currentColor" stroke-width="1.6"/><path d="M5.25 12.75v6.5c0 .55.45 1 1 1h11.5c.55 0 1-.45 1-1v-6.5M12 8.75v11.5M12 8.75S10.9 4.5 8.4 4.5c-1.3 0-2 1-1.6 2.1.5 1.4 2.6 2.15 5.2 2.15Zm0 0s1.1-4.25 3.6-4.25c1.3 0 2 1 1.6 2.1-.5 1.4-2.6 2.15-5.2 2.15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              {%- when 'truck' -%}
+                <svg viewBox="0 0 24 24" fill="none"><path d="M2.75 6.75h10.5v9H2.75z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.25 9.75h4l3 3.25v2.75h-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.75" cy="17.75" r="1.75" stroke="currentColor" stroke-width="1.6"/><circle cx="16.75" cy="17.75" r="1.75" stroke="currentColor" stroke-width="1.6"/></svg>
+              {%- else -%}
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.25 18.5 5.6v5.55c0 4.15-2.7 7.55-6.5 8.85-3.8-1.3-6.5-4.7-6.5-8.85V5.6L12 3.25Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.9 11.9 2.2 2.2 4-4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {%- endcase -%}
+          </span>
+          <span class="rd-hero__trust-copy">
+            <span class="rd-hero__trust-title">{{ block.settings.title | escape }}</span>
+            {%- if block.settings.text != blank -%}
+              <span class="rd-hero__trust-text">{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          </span>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</section>
+
+<style>
+.rd-hero {
+--rd-ink: #1f1a17;
+--rd-muted: #5a524c;
+--rd-gold: #a5803b;
+--rd-wine: #681c28;
+--rd-ivory: #faf7f0;
+--rd-line: #e6dfd4;
+grid-column: 1 / -1;
+background: var(--rd-ivory);
+color: var(--rd-ink);
+}
+.rd-hero__inner {
+display: grid;
+gap: 22px;
+max-width: 1300px;
+margin: 0 auto;
+padding: 24px 16px 22px;
+}
+.rd-hero__eyebrow {
+display: flex;
+align-items: center;
+gap: 8px;
+margin: 0 0 10px;
+color: var(--rd-gold);
+font-family: var(--font-body--family, sans-serif);
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.16em;
+line-height: 1.3;
+text-transform: uppercase;
+}
+.rd-hero__eyebrow::before {
+content: '';
+flex: 0 0 18px;
+height: 1px;
+background: currentColor;
+}
+.rd-hero__title {
+margin: 0;
+color: var(--rd-ink);
+font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif !important;
+font-size: clamp(38px, 10.5vw, 48px);
+font-weight: 600;
+letter-spacing: -0.01em;
+line-height: 1.02;
+text-wrap: balance;
+}
+.rd-hero__text {
+max-width: 46ch;
+margin: 14px 0 0;
+color: var(--rd-muted);
+font-family: var(--font-body--family, sans-serif);
+font-size: 15.5px;
+line-height: 1.55;
+}
+.rd-hero__ctas {
+display: grid;
+gap: 10px;
+margin-top: 20px;
+}
+.rd-hero__btn {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+min-height: 52px;
+padding: 0 22px;
+border-radius: 10px;
+font-family: var(--font-body--family, sans-serif);
+font-size: 14px;
+font-weight: 700;
+letter-spacing: 0.06em;
+text-decoration: none;
+text-transform: uppercase;
+transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.rd-hero__btn svg {
+width: 18px;
+height: 18px;
+transition: transform 0.2s ease;
+}
+.rd-hero__btn--primary {
+background: var(--rd-wine);
+color: #ffffff;
+box-shadow: 0 10px 22px -14px rgb(104 28 40 / 0.8);
+}
+.rd-hero__btn--primary:hover {
+background: #521520;
+}
+.rd-hero__btn--primary:hover svg {
+transform: translateX(3px);
+}
+.rd-hero__btn--secondary {
+min-height: 48px;
+border: 1px solid #cfc3b3;
+background: #ffffff;
+color: var(--rd-ink);
+font-size: 13px;
+letter-spacing: 0.04em;
+text-transform: none;
+}
+.rd-hero__btn--secondary:hover {
+border-color: var(--rd-ink);
+}
+.rd-hero__rating {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 4px 8px;
+margin: 16px 0 0;
+color: var(--rd-muted);
+font-family: var(--font-body--family, sans-serif);
+font-size: 13px;
+line-height: 1.4;
+}
+.rd-hero__rating strong {
+color: var(--rd-ink);
+}
+.rd-hero__rating-link {
+color: var(--rd-ink);
+font-weight: 600;
+text-decoration: underline;
+text-decoration-color: #b8955c;
+text-underline-offset: 3px;
+}
+.rd-hero__rating-link:hover {
+color: #681c28;
+}
+.rd-hero__stars {
+color: #b8955c;
+font-size: 15px;
+letter-spacing: 2px;
+}
+/* photo card */
+.rd-hero__media {
+position: relative;
+padding-bottom: 34px;
+}
+.rd-hero__photo {
+overflow: hidden;
+aspect-ratio: 4 / 3.4;
+border-radius: 18px;
+background: #ece4d8;
+box-shadow: 0 18px 40px -28px rgb(26 28 29 / 0.6);
+}
+.rd-hero__img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: 50% 40%;
+}
+.rd-hero__placeholder {
+display: grid;
+place-items: center;
+width: 100%;
+height: 100%;
+}
+.rd-hero__placeholder svg {
+width: 62%;
+}
+.rd-hero__card {
+position: absolute;
+bottom: 0;
+left: 14px;
+display: grid;
+gap: 2px;
+max-width: min(300px, calc(100% - 28px));
+padding: 12px 16px 13px;
+border-radius: 14px;
+background: #ffffff;
+box-shadow: 0 14px 30px -14px rgb(26 28 29 / 0.4);
+color: var(--rd-ink);
+text-decoration: none;
+}
+.rd-hero__card-eyebrow {
+color: var(--rd-gold);
+font-family: var(--font-body--family, sans-serif);
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 0.16em;
+text-transform: uppercase;
+}
+.rd-hero__card-title {
+font-family: 'Cormorant Garamond', Georgia, serif !important;
+font-size: 21px;
+font-weight: 600;
+line-height: 1.15;
+}
+.rd-hero__card-text {
+color: var(--rd-muted);
+font-family: var(--font-body--family, sans-serif);
+font-size: 12.5px;
+line-height: 1.35;
+}
+/* trust grid: 2×2 on phones */
+.rd-hero__trust {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 0;
+max-width: 1300px;
+margin: 0 auto;
+padding: 0;
+border-top: 1px solid var(--rd-line);
+border-bottom: 1px solid var(--rd-line);
+background: #ffffff;
+list-style: none;
+}
+.rd-hero__trust-item {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+min-width: 0;
+padding: 14px 14px 14px 16px;
+}
+.rd-hero__trust-item:nth-child(odd) {
+border-right: 1px solid var(--rd-line);
+}
+.rd-hero__trust-item:nth-child(n + 3) {
+border-top: 1px solid var(--rd-line);
+}
+.rd-hero__trust-icon {
+display: inline-flex;
+flex: 0 0 34px;
+align-items: center;
+justify-content: center;
+width: 34px;
+height: 34px;
+border-radius: 50%;
+background: #f4ece4;
+color: var(--rd-wine);
+}
+.rd-hero__trust-icon svg {
+width: 18px;
+height: 18px;
+}
+.rd-hero__trust-copy {
+display: grid;
+gap: 2px;
+min-width: 0;
+}
+.rd-hero__trust-title {
+color: var(--rd-ink);
+font-family: var(--font-body--family, sans-serif);
+font-size: 13px;
+font-weight: 700;
+line-height: 1.25;
+}
+.rd-hero__trust-text {
+color: var(--rd-muted);
+font-family: var(--font-body--family, sans-serif);
+font-size: 12px;
+line-height: 1.35;
+}
+@media screen and (min-width: 600px) {
+.rd-hero__ctas {
+grid-template-columns: auto auto;
+justify-content: start;
+}
+.rd-hero__btn--secondary {
+min-height: 52px;
+}
+}
+@media screen and (min-width: 990px) {
+.rd-hero__inner {
+grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+align-items: center;
+gap: 56px;
+padding: 56px max(40px, calc((100vw - 1300px) / 2)) 56px;
+max-width: none;
+}
+.rd-hero__title {
+font-size: clamp(56px, 5vw, 76px);
+}
+.rd-hero__text {
+margin-top: 22px;
+font-size: 18px;
+}
+.rd-hero__ctas {
+margin-top: 30px;
+}
+.rd-hero__btn {
+min-height: 56px;
+padding: 0 30px;
+}
+.rd-hero__btn--secondary {
+min-height: 56px;
+font-size: 14px;
+}
+.rd-hero__rating {
+margin-top: 22px;
+font-size: 14px;
+}
+.rd-hero__media {
+padding: 0 0 0 0;
+}
+.rd-hero__photo {
+aspect-ratio: 4 / 4.2;
+max-height: 600px;
+border-radius: 22px;
+}
+.rd-hero__card {
+bottom: 28px;
+left: -28px;
+padding: 16px 22px 17px;
+}
+.rd-hero__card-title {
+font-size: 25px;
+}
+.rd-hero__card-text {
+font-size: 13.5px;
+}
+.rd-hero__trust {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+max-width: none;
+padding: 0 max(40px, calc((100vw - 1300px) / 2));
+}
+.rd-hero__trust-item {
+gap: 14px;
+padding: 24px 22px;
+border: 0 !important;
+}
+.rd-hero__trust-item + .rd-hero__trust-item {
+border-left: 1px solid var(--rd-line) !important;
+}
+.rd-hero__trust-icon {
+flex-basis: 44px;
+width: 44px;
+height: 44px;
+}
+.rd-hero__trust-icon svg {
+width: 21px;
+height: 21px;
+}
+.rd-hero__trust-title {
+font-size: 15px;
+}
+.rd-hero__trust-text {
+font-size: 13.5px;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.rd-hero__btn,
+.rd-hero__btn svg {
+transition: none;
+}
+}
+</style>
+
+{% schema %}
+{
+  "name": "Royale hero",
+  "tag": "div",
+  "class": "rd-hero-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Hand-poured fragrance decants" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Try the fragrance before you buy the bottle." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Authentic designer, niche and Middle Eastern fragrances, decanted fresh into glass atomizers from 2ml to 10ml. Wear it for a week, then decide." },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "primary_label", "label": "Primary button", "default": "Shop discovery sets" },
+    { "type": "url", "id": "primary_link", "label": "Primary link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button", "default": "Browse all fragrances" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary link" },
+    { "type": "inline_richtext", "id": "rating_text", "label": "Rating line", "default": "<strong>5.0</strong> from verified buyers · Ships in 1 business day" },
+    { "type": "header", "content": "Photo" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "image_alt", "label": "Photo description", "default": "Royale Decants glass atomizers with hand-applied labels" },
+    { "type": "header", "content": "Floating card" },
+    { "type": "text", "id": "card_eyebrow", "label": "Card eyebrow", "default": "Start small" },
+    { "type": "text", "id": "card_title", "label": "Card title", "default": "Decants from $4.99" },
+    { "type": "text", "id": "card_text", "label": "Card text", "default": "Pick 2ml, 3ml, 5ml or 10ml of any scent" },
+    { "type": "url", "id": "card_link", "label": "Card link" }
+  ],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust point",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "shield", "label": "Shield" },
+            { "value": "atomizer", "label": "Atomizer" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "truck", "label": "Truck" }
+          ],
+          "default": "shield"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "100% authentic" },
+        { "type": "text", "id": "text", "label": "Text" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Royale hero",
+      "blocks": [
+        { "type": "trust", "settings": { "icon": "shield", "title": "100% authentic", "text": "Decanted from genuine, sealed retail bottles." } },
+        { "type": "trust", "settings": { "icon": "atomizer", "title": "Decanted fresh to order", "text": "Glass atomizers, labeled by hand." } },
+        { "type": "trust", "settings": { "icon": "gift", "title": "Free mystery decant", "text": "On every order $49+." } },
+        { "type": "trust", "settings": { "icon": "truck", "title": "Free US shipping on $49+", "text": "Ships in 1 business day." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

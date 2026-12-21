@@ -1,0 +1,433 @@
+{%- doc -%}
+  Reward progress bar for cart drawer and cart page:
+  free shipping + a free 2ml mystery decant at the same threshold.
+  Informational only — shipping rates and the gift discount live in Shopify settings.
+
+  Progress uses the merchandise total EXCLUDING the gift line itself.
+  Threshold comes from theme settings; hidden when cart currency does not match.
+  Hidden entirely when cart.item_count is 0.
+
+  @param {string} [context] - 'drawer' or 'page'
+{%- enddoc -%}
+
+{% liquid
+  assign show_bar = false
+  # Checkbox unset should follow schema default (enabled)
+  assign bar_enabled = true
+  if settings.enable_free_shipping_bar == false
+    assign bar_enabled = false
+  endif
+
+  # Emptiness is item_count only — a free/fully discounted line still counts as filled.
+  if bar_enabled and cart.item_count > 0
+    assign threshold_currency = settings.free_shipping_threshold_currency | default: 'USD' | upcase | strip
+    assign cart_currency = cart.currency.iso_code | upcase
+    assign threshold_major = settings.free_shipping_threshold_amount | default: 49
+
+    if threshold_major == blank
+      assign threshold_major = 49
+    endif
+    if threshold_major < 0
+      assign threshold_major = 0
+    endif
+
+    assign threshold_cents = threshold_major | times: 100
+
+    if cart_currency == threshold_currency and threshold_cents > 0
+      assign show_bar = true
+    endif
+  endif
+
+  assign gift_product = all_products['mystery-decant-free-gift']
+  assign gift_enabled = false
+  if gift_product != blank and gift_product.available
+    assign gift_enabled = true
+  endif
+%}
+
+{% if show_bar %}
+  {% liquid
+    assign subtotal_cents = 0
+    assign gift_in_cart = false
+    for item in cart.items
+      if item.product.type == 'Free Gift'
+        assign gift_in_cart = true
+      else
+        assign subtotal_cents = subtotal_cents | plus: item.final_line_price
+      endif
+    endfor
+
+    assign remaining_cents = threshold_cents | minus: subtotal_cents
+    if remaining_cents < 0
+      assign remaining_cents = 0
+    endif
+
+    assign progress_percent = subtotal_cents | times: 100 | divided_by: threshold_cents
+    if progress_percent > 100
+      assign progress_percent = 100
+    endif
+    if progress_percent < 0
+      assign progress_percent = 0
+    endif
+
+    assign unlocked = false
+    if remaining_cents == 0
+      assign unlocked = true
+    endif
+
+    assign remaining_money = remaining_cents | money | strip_html
+    assign subtotal_money = subtotal_cents | money | strip_html
+    assign threshold_money = threshold_cents | money_without_trailing_zeros | strip_html
+    assign context_class = context | default: 'drawer'
+  %}
+
+  {%- if context_class == 'page' -%}
+    {% render 'royale-gift-config' %}
+  {%- endif -%}
+
+  <div
+    class="free-shipping-bar free-shipping-bar--{{ context_class }}{% if unlocked %} free-shipping-bar--unlocked{% endif %}{% if gift_enabled %} free-shipping-bar--gift{% endif %}"
+    data-free-shipping-bar
+    data-threshold-cents="{{ threshold_cents }}"
+    data-subtotal-cents="{{ subtotal_cents }}"
+    data-progress="{{ progress_percent }}"
+    data-hydration-key="free-shipping-bar-{{ context_class }}"
+  >
+    {%- comment -%}
+      Both states are always rendered and toggled by the wrapper class, so section
+      morphs only patch text/attributes (structural swaps lost children on morph).
+    {%- endcomment -%}
+    <div class="free-shipping-bar__header">
+      <div class="free-shipping-bar__state free-shipping-bar__state--locked"{% if unlocked %} aria-hidden="true"{% endif %}>
+        <span class="free-shipping-bar__icon free-shipping-bar__icon--truck" aria-hidden="true">
+          <svg class="free-shipping-bar__svg" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" focusable="false">
+            {%- render 'icon', icon: 'truck' -%}
+          </svg>
+        </span>
+        <div class="free-shipping-bar__copy">
+          <p class="free-shipping-bar__message" data-free-shipping-message>
+            {%- if gift_enabled -%}
+              <span>You're </span><span class="free-shipping-bar__amount">{{ remaining_money }}</span><span> away from FREE shipping + a free mystery decant</span>
+            {%- else -%}
+              {{ 'content.free_shipping_remaining_html' | t: remaining: remaining_money }}
+            {%- endif -%}
+          </p>
+          <p class="free-shipping-bar__support">
+            {{ 'content.free_shipping_threshold_support' | t: threshold: threshold_money }}
+          </p>
+        </div>
+      </div>
+      <div class="free-shipping-bar__state free-shipping-bar__state--unlocked"{% unless unlocked %} aria-hidden="true"{% endunless %}>
+        <span class="free-shipping-bar__icon free-shipping-bar__icon--success" aria-hidden="true">
+          {%- if gift_enabled -%}
+            <span class="free-shipping-bar__emoji">🎁</span>
+          {%- else -%}
+            <svg class="free-shipping-bar__svg" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" focusable="false">
+              {%- render 'icon', icon: 'check_box' -%}
+            </svg>
+          {%- endif -%}
+        </span>
+        <div class="free-shipping-bar__copy">
+          <p class="free-shipping-bar__message" aria-live="polite">
+            {%- if gift_enabled -%}
+              Free shipping + mystery decant unlocked!
+            {%- else -%}
+              {{ 'content.free_shipping_unlocked' | t }}
+            {%- endif -%}
+          </p>
+          {%- if gift_enabled -%}
+            <p class="free-shipping-bar__support free-shipping-bar__support--gift">
+              {%- if gift_in_cart -%}A free 2ml surprise is in your cart.{%- else -%}Adding your free 2ml surprise…{%- endif -%}
+            </p>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="free-shipping-bar__track"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ progress_percent }}"
+      aria-label="{{ 'accessibility.free_shipping_progress' | t: percent: progress_percent }}"
+    >
+      <div
+        class="free-shipping-bar__fill"
+        style="width: {{ progress_percent }}%;"
+        data-free-shipping-fill
+      ></div>
+    </div>
+
+    <div class="free-shipping-bar__meta">
+      <span class="free-shipping-bar__meta-cart">
+        {{ 'content.free_shipping_in_cart' | t: amount: subtotal_money }}
+      </span>
+      <span class="free-shipping-bar__meta-goal">
+        {%- if gift_enabled -%}
+          {{ threshold_money }} · Free shipping + gift
+          <span class="free-shipping-bar__gift-chip" aria-hidden="true">🎁</span>
+        {%- else -%}
+          {{ 'content.free_shipping_goal' | t: threshold: threshold_money }}
+          <span class="free-shipping-bar__icon free-shipping-bar__icon--gift" aria-hidden="true">
+            <svg class="free-shipping-bar__svg free-shipping-bar__svg--sm" width="14" height="14" viewBox="0 0 20 20" fill="currentColor" focusable="false">
+              {%- render 'icon', icon: 'box' -%}
+            </svg>
+          </span>
+        {%- endif -%}
+      </span>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .free-shipping-bar {
+    --fsb-ivory: #faf7f0;
+    --fsb-track: #e8dfd2;
+    --fsb-fill: #681c28;
+    --fsb-gold: #be9b62;
+    --fsb-text: #25211f;
+    --fsb-muted: #6b6560;
+
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 12px 0 14px;
+    background: transparent;
+    color: var(--fsb-text);
+  }
+
+  .free-shipping-bar--drawer {
+    width: auto;
+    margin-inline: var(--cart-drawer-padding, var(--padding-lg, 1rem));
+    padding: 0.85rem 0.9rem;
+    background: #ffffff;
+    border: 1px solid var(--fsb-track);
+    border-radius: 10px;
+  }
+
+  .free-shipping-bar--drawer .free-shipping-bar__icon--truck,
+  .free-shipping-bar--drawer .free-shipping-bar__icon--success {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-block-start: 0;
+    border-radius: 999px;
+    background: #f0e9df;
+    color: var(--fsb-fill);
+  }
+
+  .free-shipping-bar--drawer .free-shipping-bar__icon--truck .free-shipping-bar__svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .free-shipping-bar--drawer .free-shipping-bar__message {
+    color: var(--fsb-fill);
+    font-weight: 700;
+  }
+
+  .free-shipping-bar--page {
+    margin-block-end: var(--margin-md, 1rem);
+    padding: 12px 14px;
+    background: var(--fsb-ivory);
+    border: 1px solid var(--fsb-track);
+    border-radius: 8px;
+  }
+
+  .free-shipping-bar__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .free-shipping-bar__state {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .free-shipping-bar--unlocked .free-shipping-bar__state--locked,
+  .free-shipping-bar:not(.free-shipping-bar--unlocked) .free-shipping-bar__state--unlocked {
+    display: none;
+  }
+
+  .free-shipping-bar__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .free-shipping-bar__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: 1px;
+    color: var(--fsb-fill);
+  }
+
+  .free-shipping-bar__icon--success {
+    color: var(--fsb-fill);
+  }
+
+  .free-shipping-bar__emoji {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .free-shipping-bar__svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+
+  .free-shipping-bar__svg--sm {
+    width: 14px;
+    height: 14px;
+  }
+
+  .free-shipping-bar__message {
+    margin: 0;
+    color: var(--fsb-text);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .free-shipping-bar__amount {
+    color: var(--fsb-gold);
+    font-weight: 700;
+  }
+
+  .free-shipping-bar--unlocked .free-shipping-bar__message {
+    color: var(--fsb-fill);
+    font-weight: 700;
+  }
+
+  .free-shipping-bar__support {
+    margin: 0;
+    color: var(--fsb-muted);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  /* The drawer hides the generic support line; keep the gift status line visible. */
+  .free-shipping-bar .free-shipping-bar__support--gift {
+    display: block !important;
+    color: var(--fsb-muted);
+  }
+
+  .free-shipping-bar__track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    margin-block-start: 10px;
+    overflow: hidden;
+    background: var(--fsb-track);
+    border-radius: 999px;
+  }
+
+  .free-shipping-bar__fill {
+    height: 100%;
+    max-width: 100%;
+    background: var(--fsb-fill);
+    border-radius: inherit;
+    transition: width 0.35s ease;
+  }
+
+  .free-shipping-bar--unlocked .free-shipping-bar__fill {
+    background-image: linear-gradient(90deg, #681c28, #be9b62, #e9cf98, #be9b62);
+    background-size: 200% 100%;
+    animation: fsb-shimmer 2.4s linear infinite;
+  }
+
+  @keyframes fsb-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  .free-shipping-bar__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-block-start: 6px;
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
+
+  .free-shipping-bar__meta-cart {
+    color: var(--fsb-muted);
+  }
+
+  .free-shipping-bar__meta-goal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--fsb-fill);
+    font-weight: 600;
+  }
+
+  .free-shipping-bar__gift-chip {
+    display: inline-block;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  .free-shipping-bar--gift:not(.free-shipping-bar--unlocked) .free-shipping-bar__gift-chip {
+    animation: fsb-gift-wiggle 2.8s ease-in-out infinite;
+  }
+
+  @keyframes fsb-gift-wiggle {
+    0%,
+    80%,
+    100% {
+      transform: rotate(0);
+    }
+    85% {
+      transform: rotate(-14deg) scale(1.1);
+    }
+    90% {
+      transform: rotate(12deg) scale(1.1);
+    }
+    95% {
+      transform: rotate(-6deg);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .free-shipping-bar {
+      padding-block: 10px 12px;
+    }
+
+    .free-shipping-bar__message {
+      font-size: 0.75rem;
+    }
+
+    .free-shipping-bar__meta {
+      font-size: 0.625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .free-shipping-bar__fill {
+      transition: none;
+    }
+
+    .free-shipping-bar--unlocked .free-shipping-bar__fill,
+    .free-shipping-bar__gift-chip {
+      animation: none !important;
+    }
+  }
+{% endstylesheet %}

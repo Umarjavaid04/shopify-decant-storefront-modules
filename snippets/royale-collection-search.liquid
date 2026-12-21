@@ -1,0 +1,221 @@
+{%- doc -%}
+  Compact store-wide product search for the collection toolbar.
+  Submits to Shopify's native search route with type=product.
+  Collection-scoped search is not used — that would require filtering only
+  loaded DOM cards or unsupported query APIs.
+
+  @param {string} [section_id] - Section id for unique input ids
+
+  @example
+  {% render 'royale-collection-search', section_id: section.id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign search_id = 'RoyaleCollectionSearch--' | append: section_id
+-%}
+
+<div class="royale-collection-search">
+  <form
+    class="royale-collection-search__form"
+    action="{{ routes.search_url }}"
+    method="get"
+    role="search"
+  >
+    <input
+      type="hidden"
+      name="type"
+      value="product"
+    >
+
+    <label
+      class="visually-hidden"
+      for="{{ search_id }}"
+    >
+      {{ 'content.search_fragrances' | t }}
+    </label>
+
+    <span class="royale-collection-search__icon" aria-hidden="true">
+      {{ 'icon-search.svg' | inline_asset_content }}
+    </span>
+
+    <input
+      id="{{ search_id }}"
+      class="royale-collection-search__input"
+      type="search"
+      name="q"
+      value=""
+      placeholder="{{ 'content.search_fragrances_placeholder' | t }}"
+      autocomplete="off"
+      enterkeyhint="search"
+    >
+
+    <button
+      type="submit"
+      class="royale-collection-search__submit"
+      aria-label="{{ 'content.search_fragrances' | t }}"
+    >
+      <span class="royale-collection-search__submit-icon" aria-hidden="true">
+        {{ 'icon-search.svg' | inline_asset_content }}
+      </span>
+      <span class="royale-collection-search__submit-text">
+        {{- 'content.search' | t -}}
+      </span>
+    </button>
+  </form>
+</div>
+
+{% stylesheet %}
+  .royale-collection-search {
+    grid-column: var(--centered);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+
+  .royale-collection-search__form {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    max-width: 28rem;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d8cabb;
+    border-radius: 0.55rem;
+    background: #fffefb;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .royale-collection-search__form:focus-within {
+    border-color: #681c28;
+    box-shadow: 0 0 0 1px #681c28;
+  }
+
+  .royale-collection-search__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    color: #be9b62;
+    pointer-events: none;
+  }
+
+  .royale-collection-search__icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .royale-collection-search__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0 0.35rem 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #424647;
+    font-family: var(--font-body--family, sans-serif);
+    /* >= 16px avoids iOS input zoom */
+    font-size: 1rem;
+    font-weight: 450;
+    line-height: 1.3;
+    appearance: none;
+  }
+
+  .royale-collection-search__input::placeholder {
+    color: rgb(66 70 71 / 0.55);
+  }
+
+  .royale-collection-search__input:focus {
+    outline: none;
+  }
+
+  .royale-collection-search__input::-webkit-search-decoration,
+  .royale-collection-search__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .royale-collection-search__submit {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 0.85rem;
+    border: 0;
+    border-inline-start: 1px solid #d8cabb;
+    border-radius: 0;
+    background: transparent;
+    color: #681c28;
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .royale-collection-search__submit:hover {
+    background: rgb(104 28 40 / 0.04);
+  }
+
+  .royale-collection-search__submit:focus-visible {
+    outline: 2px solid #681c28;
+    outline-offset: -2px;
+  }
+
+  .royale-collection-search__submit-icon {
+    display: none;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .royale-collection-search__submit-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .royale-collection-search {
+      grid-column: auto;
+      margin: 0 0 8px;
+      padding-inline: var(--page-margin, 16px);
+    }
+
+    .royale-collection-search__form {
+      max-width: none;
+    }
+
+    .royale-collection-search__icon {
+      display: none;
+    }
+
+    .royale-collection-search__input {
+      padding-inline-start: 0.85rem;
+    }
+
+    .royale-collection-search__submit-text {
+      display: none;
+    }
+
+    .royale-collection-search__submit-icon {
+      display: block;
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .royale-collection-search {
+      margin-block-end: 12px;
+    }
+  }
+{% endstylesheet %}

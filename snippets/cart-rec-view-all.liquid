@@ -1,0 +1,29 @@
+{%- doc -%}
+  Compact navigation tile at the end of cart recommendations.
+  Not a product card — no price, variants, or add-to-cart.
+
+  @param {string} url - Destination collection URL
+{%- enddoc -%}
+
+{%- liquid
+  assign view_url = url | default: routes.all_products_collection_url | default: '/collections/all'
+  if view_url == blank
+    assign view_url = '/collections/all'
+  endif
+  assign view_heading = 'content.cart_discovery_view_all_heading' | t
+  assign view_action = 'content.cart_discovery_view_all_action' | t
+-%}
+
+<article
+  class="cart-rec__item cart-rec__item--view-all"
+  data-cart-rec-view-all
+  role="listitem"
+>
+  <a class="cart-rec__view-all" href="{{ view_url }}">
+    <span class="cart-rec__view-all-heading">{{ view_heading | escape }}</span>
+    <span class="cart-rec__view-all-action">
+      {{ view_action | escape }}
+      <span class="cart-rec__view-all-arrow" aria-hidden="true">→</span>
+    </span>
+  </a>
+</article>

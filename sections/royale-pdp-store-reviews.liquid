@@ -1,0 +1,991 @@
+{% comment %}
+  Section contract.
+  Product-page store-wide Judge.me testimonials (clearly labelled).
+  Source: shop.metafields.judgeme.featured_carousel + store aggregates.
+  Judge.me carousel markup is kept as a data source only; reviews are
+  re-rendered into a theme-owned card grid so JM slide widths cannot crush layout.
+  Does not replace the product-specific Judge.me review widget.
+  @example
+  <!-- Placed above Brand promise, below main product area on product.json -->
+{% endcomment %}
+
+{% liquid
+  assign carousel = shop.metafields.judgeme.featured_carousel
+  assign jm_count_mf = shop.metafields.judgeme.all_reviews_count
+  assign jm_rating_mf = shop.metafields.judgeme.all_reviews_rating
+  assign has_carousel = false
+  if carousel != blank
+    assign has_carousel = true
+  endif
+
+  assign jm_has_aggregate = false
+  assign jm_count = 0
+  assign jm_rating_display = ''
+  if jm_count_mf != blank and jm_rating_mf != blank
+    assign jm_has_aggregate = true
+    assign jm_count = jm_count_mf | plus: 0
+    assign jm_rating_display = jm_rating_mf | plus: 0 | round: 1
+  endif
+
+  assign heading = section.settings.heading | default: 'Real experiences. Real confidence.'
+  assign support = section.settings.supporting_text | default: 'Reviews from across our store'
+%}
+
+{% if has_carousel %}
+  <section
+    id="royale-pdp-store-reviews-{{ section.id }}"
+    class="royale-pdp-store-reviews"
+    data-royale-pdp-store-reviews
+    aria-labelledby="royale-pdp-store-reviews-heading-{{ section.id }}"
+  >
+    <div class="royale-pdp-store-reviews__inner">
+      <header class="royale-pdp-store-reviews__header">
+        <h2
+          class="royale-pdp-store-reviews__heading"
+          id="royale-pdp-store-reviews-heading-{{ section.id }}"
+        >
+          {{ heading | escape }}
+        </h2>
+        {% if support != blank %}
+          <p class="royale-pdp-store-reviews__support">{{ support | escape }}</p>
+        {% endif %}
+
+        {% if jm_has_aggregate %}
+          <p
+            class="royale-pdp-store-reviews__aggregate"
+            aria-label="Store average rating {{ jm_rating_display }} out of 5 from {{ jm_count }} {% if jm_count == 1 %}review{% else %}reviews{% endif %}"
+          >
+            <span class="royale-pdp-store-reviews__aggregate-stars" aria-hidden="true">
+              {%- liquid
+                assign jm_rating_num = jm_rating_mf | plus: 0
+                assign jm_full = jm_rating_num | floor
+                assign jm_frac = jm_rating_num | minus: jm_full
+                assign jm_half = false
+                if jm_frac >= 0.25 and jm_frac < 0.75
+                  assign jm_half = true
+                elsif jm_frac >= 0.75
+                  assign jm_full = jm_full | plus: 1
+                endif
+                if jm_full > 5
+                  assign jm_full = 5
+                  assign jm_half = false
+                endif
+              -%}
+              {%- for i in (1..5) -%}
+                {%- if i <= jm_full -%}
+                  <span class="jdgm-star jdgm--on">★</span>
+                {%- elsif jm_half -%}
+                  <span class="jdgm-star jdgm--half">★</span>
+                  {%- assign jm_half = false -%}
+                {%- else -%}
+                  <span class="jdgm-star jdgm--off">★</span>
+                {%- endif -%}
+              {%- endfor -%}
+            </span>
+            <span class="royale-pdp-store-reviews__aggregate-score">{{ jm_rating_display }}</span>
+            <span class="royale-pdp-store-reviews__aggregate-count">
+              {%- if jm_count == 1 -%}
+                1 store review
+              {%- else -%}
+                {{ jm_count }} store reviews
+              {%- endif -%}
+            </span>
+          </p>
+        {% endif %}
+      </header>
+
+      <div class="royale-pdp-store-reviews__viewport" data-royale-pdp-sr-viewport>
+        <div
+          class="royale-pdp-store-reviews__grid"
+          data-royale-pdp-sr-grid
+          role="list"
+        ></div>
+      </div>
+
+      <div
+        class="royale-pdp-store-reviews__judgeme-source"
+        data-royale-pdp-jm-root
+        hidden
+        aria-hidden="true"
+      >
+        <div class="jdgm-carousel-wrapper royale-pdp-store-reviews__carousel">
+          {{ carousel }}
+        </div>
+      </div>
+    </div>
+
+    <style>
+      #royale-pdp-sr-modal-{{ section.id }}:not(.is-open) {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <div
+      id="royale-pdp-sr-modal-{{ section.id }}"
+      class="royale-pdp-sr-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="royale-pdp-sr-modal-title-{{ section.id }}"
+      aria-hidden="true"
+      hidden
+      data-royale-pdp-sr-modal
+    >
+      <div class="royale-pdp-sr-modal__dialog" role="document">
+        <button
+          type="button"
+          class="royale-pdp-sr-modal__close"
+          data-royale-pdp-sr-close
+          aria-label="Close review"
+        >
+          ×
+        </button>
+        <div class="royale-pdp-sr-modal__stars" data-royale-pdp-sr-stars aria-hidden="true"></div>
+        <h3 class="royale-pdp-sr-modal__title" id="royale-pdp-sr-modal-title-{{ section.id }}">
+          Customer review
+        </h3>
+        <div class="royale-pdp-sr-modal__body" data-royale-pdp-sr-body></div>
+        <div class="royale-pdp-sr-modal__meta">
+          <div class="royale-pdp-sr-modal__author" data-royale-pdp-sr-author></div>
+          <div class="royale-pdp-sr-modal__date" data-royale-pdp-sr-date></div>
+        </div>
+        <div class="royale-pdp-sr-modal__product" data-royale-pdp-sr-product hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    (() => {
+      const root = document.querySelector('#royale-pdp-store-reviews-{{ section.id }}');
+      if (!(root instanceof HTMLElement) || root.dataset.royalePdpSrReady === '1') return;
+      root.dataset.royalePdpSrReady = '1';
+
+      const jmRoot = root.querySelector('[data-royale-pdp-jm-root]');
+      const viewport = root.querySelector('[data-royale-pdp-sr-viewport]');
+      const grid = root.querySelector('[data-royale-pdp-sr-grid]');
+      const modal = root.querySelector('[data-royale-pdp-sr-modal]');
+      const modalClose = root.querySelector('[data-royale-pdp-sr-close]');
+      const modalStars = root.querySelector('[data-royale-pdp-sr-stars]');
+      const modalBody = root.querySelector('[data-royale-pdp-sr-body]');
+      const modalAuthor = root.querySelector('[data-royale-pdp-sr-author]');
+      const modalDate = root.querySelector('[data-royale-pdp-sr-date]');
+      const modalProduct = root.querySelector('[data-royale-pdp-sr-product]');
+      let previouslyFocused = null;
+      let built = false;
+      let modalOpen = false;
+
+      const DESKTOP_LIMIT = 3;
+      const MOBILE_LIMIT = 10;
+      const EXCERPT_CHARS = 180;
+      const SCROLL_SPEED = 28;
+      const DRAG_CLICK_PX = 8;
+      const mobileMq = window.matchMedia('(max-width: 989px)');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      // Hover pause only on devices that can truly hover (avoids sticky :hover on touch)
+      const canHoverMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+      // reviewData: {rating, body, author, date, productHtml}[]
+      let reviewData = [];
+      let offset = 0;
+      let loopWidth = 0;
+      let rafId = 0;
+      let lastTs = 0;
+      let inView = true;
+      // pauseReasons keys: modal | focus | hover
+      const pauseReasons = { modal: false, focus: false, hover: false };
+      // activePointer: {id, x, y, moved} | null — swipe-vs-click tracking
+      let activePointer = null;
+
+      function textOf(el) {
+        return (el?.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function isMobile() {
+        return mobileMq.matches;
+      }
+
+      function uniqueSourceItems() {
+        if (!jmRoot) return [];
+        const seen = new Set();
+        const out = [];
+        for (const el of jmRoot.querySelectorAll('.jdgm-carousel-item')) {
+          if (!(el instanceof HTMLElement)) continue;
+          if (el.getAttribute('data-ct-clone') === '1') continue;
+          const id = el.getAttribute('data-review-id') || textOf(el);
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          out.push(el);
+        }
+        return out;
+      }
+
+      function starCount(item) {
+        const on = item.querySelectorAll('.jdgm-carousel-item__review-rating .jdgm--on').length;
+        const half = item.querySelectorAll('.jdgm-carousel-item__review-rating .jdgm--half').length;
+        return Math.min(5, on + (half ? 0.5 : 0));
+      }
+
+      function starsHtml(rating) {
+        let html = '';
+        for (let i = 1; i <= 5; i += 1) {
+          if (rating >= i) html += '<span class="royale-pdp-sr-card__star is-on" aria-hidden="true">★</span>';
+          else if (rating >= i - 0.5)
+            html += '<span class="royale-pdp-sr-card__star is-half" aria-hidden="true">★</span>';
+          else html += '<span class="royale-pdp-sr-card__star" aria-hidden="true">★</span>';
+        }
+        return html;
+      }
+
+      function openModal(data) {
+        if (!(modal instanceof HTMLElement)) return;
+        if (modalStars) modalStars.innerHTML = starsHtml(data.rating);
+        if (modalBody) modalBody.textContent = data.body;
+        if (modalAuthor) modalAuthor.textContent = data.author;
+        if (modalDate) modalDate.textContent = data.date;
+        if (modalProduct) {
+          if (data.productHtml) {
+            modalProduct.innerHTML = data.productHtml;
+            modalProduct.hidden = false;
+          } else {
+            modalProduct.innerHTML = '';
+            modalProduct.hidden = true;
+          }
+        }
+        previouslyFocused = document.activeElement;
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        modal.classList.add('is-open');
+        document.documentElement.style.overflow = 'hidden';
+        modalOpen = true;
+        setPauseReason('modal', true);
+        requestAnimationFrame(() => modalClose?.focus());
+      }
+
+      function closeModal() {
+        if (!(modal instanceof HTMLElement) || !modal.classList.contains('is-open')) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.hidden = true;
+        document.documentElement.style.overflow = '';
+        modalOpen = false;
+        setPauseReason('modal', false);
+        if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
+        previouslyFocused = null;
+      }
+
+      function collectReviews() {
+        const sources = uniqueSourceItems();
+        if (sources.length === 0) return false;
+        const next = [];
+        sources.forEach((item) => {
+          const bodyEl = item.querySelector('.jdgm-carousel-item__review-body');
+          const authorEl =
+            item.querySelector('.jdgm-carousel-item__reviewer-name') ||
+            item.querySelector('.jdgm-carousel-item__reviewer');
+          const dateEl = item.querySelector('.jdgm-carousel-item__timestamp');
+          const productEl = item.querySelector('.jdgm-carousel-item__product');
+          const body = textOf(bodyEl);
+          if (!body) return;
+
+          const author = textOf(authorEl);
+          const date = textOf(dateEl);
+          const rating = starCount(item);
+          let productHtml = '';
+          if (productEl instanceof HTMLElement) {
+            const img = productEl.querySelector('img');
+            if (img instanceof HTMLImageElement) {
+              const src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+              const alt = img.getAttribute('alt') || '';
+              const title =
+                textOf(productEl.querySelector('.jdgm-carousel-item__product-title')) || alt;
+              if (src) {
+                productHtml =
+                  '<div class="royale-pdp-sr-card__product">' +
+                  `<img src="${src}" alt="" width="40" height="40" loading="lazy">` +
+                  (title ? `<span>${title.replace(/</g, '&lt;')}</span>` : '') +
+                  '</div>';
+              }
+            }
+          }
+          next.push({ rating, body, author, date, productHtml });
+        });
+        if (!next.length) return false;
+        reviewData = next;
+        return true;
+      }
+
+      function createCard(data, isClone) {
+        const needsMore = data.body.length > EXCERPT_CHARS;
+        const excerpt = needsMore ? `${data.body.slice(0, EXCERPT_CHARS).trim()}…` : data.body;
+        const card = document.createElement('article');
+        card.className = 'royale-pdp-sr-card';
+        card.setAttribute('role', 'listitem');
+        if (isClone) {
+          card.setAttribute('aria-hidden', 'true');
+          card.dataset.royaleClone = '1';
+        }
+        card.innerHTML =
+          `<div class="royale-pdp-sr-card__stars" aria-label="${data.rating} out of 5 stars">${starsHtml(data.rating)}</div>` +
+          `<p class="royale-pdp-sr-card__body">${excerpt.replace(/</g, '&lt;')}</p>` +
+          (needsMore && !isClone
+            ? '<button type="button" class="royale-pdp-sr-card__more" aria-haspopup="dialog">Read more</button>'
+            : needsMore
+              ? '<span class="royale-pdp-sr-card__more" aria-hidden="true">Read more</span>'
+              : '') +
+          `<div class="royale-pdp-sr-card__meta">` +
+          (data.author
+            ? `<span class="royale-pdp-sr-card__author">${data.author.replace(/</g, '&lt;')}</span>`
+            : '') +
+          (data.date
+            ? `<span class="royale-pdp-sr-card__date">${data.date.replace(/</g, '&lt;')}</span>`
+            : '') +
+          `</div>` +
+          data.productHtml;
+
+        if (!isClone) {
+          const more = card.querySelector('.royale-pdp-sr-card__more');
+          if (more instanceof HTMLButtonElement) {
+            more.addEventListener('click', (event) => {
+              // Ignore click that followed a swipe/drag so gesture doesn't open the modal
+              if (activePointer?.moved) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+              }
+              event.preventDefault();
+              openModal(data);
+            });
+          }
+        }
+        return card;
+      }
+
+      function isPaused() {
+        return pauseReasons.modal || pauseReasons.focus || pauseReasons.hover || document.hidden;
+      }
+
+      function setPauseReason(key, value) {
+        if (!(key in pauseReasons)) return;
+        const wasPaused = isPaused();
+        pauseReasons[key] = Boolean(value);
+        const nowPaused = isPaused();
+        // Reset frame clock when leaving a pause so the next tick does not catch up
+        if (wasPaused && !nowPaused) lastTs = 0;
+        if (!nowPaused && isMobile() && !reducedMotion.matches) startMarquee();
+      }
+
+      function stopMarquee() {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        lastTs = 0;
+      }
+
+      function clearMarqueeTransform() {
+        if (!(grid instanceof HTMLElement)) return;
+        grid.classList.remove('is-marquee');
+        grid.style.removeProperty('transform');
+        grid.style.removeProperty('will-change');
+        offset = 0;
+        loopWidth = 0;
+      }
+
+      function measureLoop() {
+        if (!(grid instanceof HTMLElement)) return 0;
+        const originals = [...grid.querySelectorAll('.royale-pdp-sr-card:not([data-royale-clone="1"])')];
+        loopWidth = 0;
+        originals.forEach((card) => {
+          if (!(card instanceof HTMLElement)) return;
+          const mr = parseFloat(window.getComputedStyle(card).marginRight) || 0;
+          loopWidth += card.getBoundingClientRect().width + mr;
+        });
+        return loopWidth;
+      }
+
+      function applyMarquee() {
+        if (!(grid instanceof HTMLElement) || loopWidth <= 0) return;
+        while (offset >= loopWidth) offset -= loopWidth;
+        while (offset < 0) offset += loopWidth;
+        grid.classList.add('is-marquee');
+        grid.style.willChange = 'transform';
+        grid.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      }
+
+      function marqueeTick(ts) {
+        if (!isMobile() || reducedMotion.matches) {
+          rafId = 0;
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.064, (ts - lastTs) / 1000);
+        lastTs = ts;
+        // Advance only when no intentional pause remains; keep RAF alive so taps do not tear down the loop
+        if (!isPaused() && inView && loopWidth > 0) {
+          offset += SCROLL_SPEED * dt;
+          applyMarquee();
+        }
+        rafId = window.requestAnimationFrame(marqueeTick);
+      }
+
+      function startMarquee() {
+        if (!isMobile() || reducedMotion.matches || reviewData.length < 2) {
+          stopMarquee();
+          clearMarqueeTransform();
+          return;
+        }
+        if (!rafId) {
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(marqueeTick);
+        }
+      }
+
+      function updateInView() {
+        if (!(viewport instanceof HTMLElement)) {
+          inView = true;
+          return;
+        }
+        const rect = viewport.getBoundingClientRect();
+        inView = rect.bottom > 40 && rect.top < window.innerHeight - 40;
+      }
+
+      function buildCards() {
+        if (!(grid instanceof HTMLElement) || !jmRoot) return false;
+        if (!reviewData.length && !collectReviews()) return false;
+
+        const mobile = isMobile();
+        const limit = mobile ? Math.min(MOBILE_LIMIT, reviewData.length) : DESKTOP_LIMIT;
+        const slice = reviewData.slice(0, limit);
+        const fragment = document.createDocumentFragment();
+
+        slice.forEach((data) => fragment.appendChild(createCard(data, false)));
+
+        // Duplicate set for seamless mobile marquee (homepage-style continuous scroll)
+        if (mobile && slice.length > 1 && !reducedMotion.matches) {
+          slice.forEach((data) => fragment.appendChild(createCard(data, true)));
+        }
+
+        stopMarquee();
+        clearMarqueeTransform();
+        grid.replaceChildren(fragment);
+        root.classList.toggle('royale-pdp-store-reviews--mobile', mobile);
+        built = true;
+        root.hidden = false;
+
+        if (mobile && slice.length > 1 && !reducedMotion.matches) {
+          requestAnimationFrame(() => {
+            measureLoop();
+            applyMarquee();
+            startMarquee();
+          });
+        }
+        return true;
+      }
+
+      modalClose?.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeModal();
+      });
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal?.classList.contains('is-open')) {
+          e.preventDefault();
+          closeModal();
+        }
+      });
+
+      if (viewport instanceof HTMLElement) {
+        // Track gestures for swipe-vs-click only — do not pause the marquee on tap.
+        // One pointer model (no parallel touchstart) avoids double-handling the same gesture.
+        viewport.addEventListener(
+          'pointerdown',
+          (event) => {
+            if (!(event instanceof PointerEvent) || !event.isPrimary) return;
+            activePointer = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+          },
+          { passive: true }
+        );
+        viewport.addEventListener(
+          'pointermove',
+          (event) => {
+            if (!(event instanceof PointerEvent) || !activePointer || event.pointerId !== activePointer.id) return;
+            const dx = event.clientX - activePointer.x;
+            const dy = event.clientY - activePointer.y;
+            if (Math.hypot(dx, dy) >= DRAG_CLICK_PX) activePointer.moved = true;
+          },
+          { passive: true }
+        );
+        const clearPointer = (event) => {
+          if (!(event instanceof PointerEvent) || !activePointer || event.pointerId !== activePointer.id) return;
+          // Defer clear so click handlers can still read activePointer.moved
+          const finished = activePointer;
+          window.setTimeout(() => {
+            if (activePointer === finished) activePointer = null;
+          }, 0);
+        };
+        viewport.addEventListener('pointerup', clearPointer, { passive: true });
+        viewport.addEventListener('pointercancel', clearPointer, { passive: true });
+        viewport.addEventListener(
+          'lostpointercapture',
+          (event) => {
+            if (!(event instanceof PointerEvent) || !activePointer || event.pointerId !== activePointer.id) return;
+            activePointer = null;
+          },
+          { passive: true }
+        );
+
+        // Pause for keyboard/focus-visible interaction only — touch focus without
+        // :focus-visible must not leave the marquee frozen after a tap.
+        viewport.addEventListener(
+          'focusin',
+          (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (target.matches(':focus-visible') || canHoverMq.matches) {
+              setPauseReason('focus', true);
+            }
+          },
+          { passive: true }
+        );
+        viewport.addEventListener(
+          'focusout',
+          (event) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && viewport.contains(next)) return;
+            setPauseReason('focus', false);
+          },
+          { passive: true }
+        );
+
+        // Desktop hover pause only when the device supports genuine hover
+        const onHoverEnter = () => {
+          if (canHoverMq.matches) setPauseReason('hover', true);
+        };
+        const onHoverLeave = () => {
+          setPauseReason('hover', false);
+        };
+        viewport.addEventListener('pointerenter', onHoverEnter, { passive: true });
+        viewport.addEventListener('pointerleave', onHoverLeave, { passive: true });
+        if (typeof canHoverMq.addEventListener === 'function') {
+          canHoverMq.addEventListener('change', () => {
+            if (!canHoverMq.matches) setPauseReason('hover', false);
+          });
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        // document.hidden is checked in isPaused(); reset clock when becoming visible again
+        if (!document.hidden) lastTs = 0;
+        if (!isPaused() && isMobile() && !reducedMotion.matches) startMarquee();
+      });
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          updateInView();
+        },
+        { passive: true }
+      );
+
+      let tries = 0;
+      const maxTries = 40;
+      const boot = () => {
+        if (buildCards()) return;
+        tries += 1;
+        if (tries < maxTries) window.setTimeout(boot, 150);
+        else root.hidden = true;
+      };
+
+      boot();
+
+      let resizeTimer = 0;
+      window.addEventListener(
+        'resize',
+        () => {
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            if (built) buildCards();
+          }, 160);
+        },
+        { passive: true }
+      );
+      if (typeof mobileMq.addEventListener === 'function') {
+        mobileMq.addEventListener('change', () => {
+          if (built) buildCards();
+        });
+      }
+    })();
+  </script>
+{% endif %}
+
+{% stylesheet %}
+  .royale-pdp-store-reviews {
+    --rpsr-bg: #faf7f0;
+    --rpsr-text: #25211f;
+    --rpsr-muted: #6b6560;
+    --rpsr-gold: #be9b62;
+    --rpsr-border: #d8cabb;
+    --rpsr-card: #ffffff;
+    --rpsr-burgundy: #681c28;
+
+    background: var(--rpsr-bg);
+    color: var(--rpsr-text);
+    padding: clamp(2.5rem, 5vw, 4rem) 0;
+  }
+
+  .royale-pdp-store-reviews[hidden] {
+    display: none !important;
+  }
+
+  .royale-pdp-store-reviews__inner {
+    width: min(1120px, calc(100% - 2rem));
+    margin-inline: auto;
+  }
+
+  .royale-pdp-store-reviews__header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .royale-pdp-store-reviews__heading {
+    margin: 0;
+    font-family: var(--font-heading--family, Georgia, serif);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--rpsr-text);
+  }
+
+  .royale-pdp-store-reviews__support {
+    margin: 0.5rem 0 0;
+    color: var(--rpsr-muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .royale-pdp-store-reviews__aggregate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.65rem;
+    margin: 0.85rem 0 0;
+    font-size: 0.875rem;
+    color: var(--rpsr-text);
+  }
+
+  .royale-pdp-store-reviews__aggregate-stars {
+    display: inline-flex;
+    gap: 0.1rem;
+    color: var(--rpsr-gold);
+  }
+
+  .royale-pdp-store-reviews__aggregate-stars .jdgm-star,
+  .royale-pdp-store-reviews .jdgm-star.jdgm--on,
+  .royale-pdp-store-reviews .jdgm-star.jdgm--half {
+    color: var(--rpsr-gold) !important;
+  }
+
+  .royale-pdp-store-reviews__aggregate-stars .jdgm--off,
+  .royale-pdp-store-reviews .jdgm-star.jdgm--off {
+    color: #d8cabb !important;
+  }
+
+  .royale-pdp-store-reviews__aggregate-score {
+    font-weight: 700;
+  }
+
+  .royale-pdp-store-reviews__aggregate-count {
+    color: var(--rpsr-muted);
+  }
+
+  /* Judge.me markup is data-only — never layout */
+  .royale-pdp-store-reviews__judgeme-source {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .royale-pdp-store-reviews__viewport {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .royale-pdp-store-reviews__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+    width: 100%;
+  }
+
+  .royale-pdp-sr-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.35rem 1.35rem 1.2rem;
+    background: var(--rpsr-card);
+    border: 1px solid var(--rpsr-border);
+    border-radius: 10px;
+  }
+
+  .royale-pdp-sr-card .royale-pdp-sr-card__more {
+    appearance: none;
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--rpsr-burgundy);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  span.royale-pdp-sr-card__more {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .royale-pdp-sr-card__stars {
+    display: flex;
+    gap: 0.15rem;
+    margin-bottom: 0.75rem;
+    color: var(--rpsr-gold);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .royale-pdp-sr-card__star {
+    color: #d8cabb;
+  }
+
+  .royale-pdp-sr-card__star.is-on,
+  .royale-pdp-sr-card__star.is-half {
+    color: var(--rpsr-gold);
+  }
+
+  .royale-pdp-sr-card__body {
+    margin: 0;
+    flex: 1 1 auto;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--rpsr-text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .royale-pdp-sr-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .royale-pdp-sr-card__author {
+    font-weight: 700;
+    color: var(--rpsr-text);
+  }
+
+  .royale-pdp-sr-card__date {
+    color: var(--rpsr-muted);
+  }
+
+  .royale-pdp-sr-card__product {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #eee6da;
+    font-size: 0.75rem;
+    color: var(--rpsr-muted);
+    min-width: 0;
+  }
+
+  .royale-pdp-sr-card__product img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex: 0 0 40px;
+    border-radius: 4px;
+    background: #faf7f0;
+  }
+
+  .royale-pdp-sr-card__product span {
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .royale-pdp-sr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgb(37 33 31 / 0.45);
+  }
+
+  .royale-pdp-sr-modal__dialog {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: min(80vh, 640px);
+    overflow: auto;
+    padding: 1.5rem 1.35rem 1.35rem;
+    background: #fff;
+    border: 1px solid var(--rpsr-border);
+    border-radius: 12px;
+    color: var(--rpsr-text);
+  }
+
+  .royale-pdp-sr-modal__close {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.65rem;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: #faf7f0;
+    color: var(--rpsr-text);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .royale-pdp-sr-modal__stars {
+    color: var(--rpsr-gold);
+    margin-bottom: 0.5rem;
+  }
+
+  .royale-pdp-sr-modal__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+  }
+
+  .royale-pdp-sr-modal__body {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .royale-pdp-sr-modal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .royale-pdp-sr-modal__author {
+    font-weight: 700;
+  }
+
+  .royale-pdp-sr-modal__date {
+    color: var(--rpsr-muted);
+  }
+
+  .royale-pdp-sr-modal__product {
+    margin-top: 0.85rem;
+    font-size: 0.8125rem;
+    color: var(--rpsr-muted);
+  }
+
+  @media screen and (max-width: 989px) {
+    .royale-pdp-store-reviews__inner {
+      width: min(100% - 1.25rem, 1120px);
+    }
+
+    .royale-pdp-store-reviews__viewport {
+      overflow: hidden;
+      margin-inline: calc(50% - 50vw);
+      width: 100vw;
+      padding-inline: 1rem;
+      box-sizing: border-box;
+    }
+
+    .royale-pdp-store-reviews__grid,
+    .royale-pdp-store-reviews__grid.is-marquee {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0;
+      width: max-content;
+      max-width: none;
+      will-change: transform;
+    }
+
+    .royale-pdp-sr-card {
+      flex: 0 0 min(82vw, 300px);
+      width: min(82vw, 300px);
+      max-width: min(82vw, 300px);
+      margin-right: 0.85rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .royale-pdp-store-reviews__viewport {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x mandatory;
+      }
+
+      .royale-pdp-store-reviews__grid {
+        transform: none !important;
+      }
+
+      .royale-pdp-sr-card {
+        scroll-snap-align: start;
+      }
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.royale_pdp_store_reviews",
+  "tag": "section",
+  "class": "section-royale-pdp-store-reviews",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Real experiences. Real confidence."
+    },
+    {
+      "type": "text",
+      "id": "supporting_text",
+      "label": "t:settings.royale_pdp_store_reviews_support",
+      "default": "Reviews from across our store"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_pdp_store_reviews"
+    }
+  ]
+}
+{% endschema %}

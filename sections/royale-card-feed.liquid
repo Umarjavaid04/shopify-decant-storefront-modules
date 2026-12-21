@@ -1,0 +1,30 @@
+{%- comment -%}
+  Endless homepage rows: renders one page of a collection's product cards.
+  Not placed in any template — fetched by assets/royale-row-feed.js through the
+  Section Rendering API, e.g. /collections/new-releases?section_id=royale-card-feed&page=2
+{%- endcomment -%}
+
+<div class="royale-card-feed" data-royale-card-feed>
+  {%- if collection != blank -%}
+    {%- paginate collection.products by 12 -%}
+      {%- for product in collection.products -%}
+        {%- unless product.type == 'Free Gift' -%}
+          {% render 'royale-feed-card', product: product, key: paginate.current_page %}
+        {%- endunless -%}
+      {%- endfor -%}
+      <span
+        hidden
+        data-royale-feed-meta
+        data-page="{{ paginate.current_page }}"
+        data-pages="{{ paginate.pages }}"
+      ></span>
+    {%- endpaginate -%}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Royale card feed",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,196 @@
+{% comment %}
+  Section contract.
+  Shows store contact details from Shopify shop settings (email, phone, address)
+  on the Contact page so business identity is visible beside the form.
+  Uses only configured shop fields — does not invent business facts.
+  @example
+  <!-- templates/page.contact.json section type: royale-contact-details -->
+{% endcomment %}
+
+{%- liquid
+  assign contact_email = shop.email
+  assign contact_phone = shop.address.phone
+  assign has_address = false
+  if shop.address.address1 != blank or shop.address.city != blank
+    assign has_address = true
+  endif
+-%}
+
+{%- if contact_email != blank or contact_phone != blank or has_address -%}
+  <div class="royale-contact-details color-{{ section.settings.color_scheme }} section-{{ section.id }}">
+    <div class="royale-contact-details__inner page-width">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="royale-contact-details__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      <ul class="royale-contact-details__list list-unstyled">
+        {%- if contact_email != blank -%}
+          <li class="royale-contact-details__item">
+            <span class="royale-contact-details__label">{{ 'royale.contact.email_label' | t }}</span>
+            <a class="royale-contact-details__value" href="mailto:{{ contact_email | escape }}">
+              {{- contact_email | escape -}}
+            </a>
+          </li>
+        {%- endif -%}
+
+        {%- if contact_phone != blank -%}
+          <li class="royale-contact-details__item">
+            <span class="royale-contact-details__label">{{ 'royale.contact.phone_label' | t }}</span>
+            <a
+              class="royale-contact-details__value"
+              href="tel:{{ contact_phone | replace: ' ', '' | replace: '(', '' | replace: ')', '' | replace: '-', '' | escape }}"
+            >
+              {{- contact_phone | escape -}}
+            </a>
+          </li>
+        {%- endif -%}
+
+        {%- if has_address -%}
+          <li class="royale-contact-details__item">
+            <span class="royale-contact-details__label">{{ 'royale.contact.address_label' | t }}</span>
+            <address class="royale-contact-details__value royale-contact-details__address">
+              {%- if shop.address.company != blank -%}
+                {{ shop.address.company | escape }}<br>
+              {%- endif -%}
+              {%- if shop.address.address1 != blank -%}
+                {{ shop.address.address1 | escape }}<br>
+              {%- endif -%}
+              {%- if shop.address.address2 != blank -%}
+                {{ shop.address.address2 | escape }}<br>
+              {%- endif -%}
+              {%- assign city_line = '' -%}
+              {%- if shop.address.city != blank -%}
+                {%- assign city_line = shop.address.city -%}
+              {%- endif -%}
+              {%- if shop.address.province != blank -%}
+                {%- if city_line != blank -%}
+                  {%- assign city_line = city_line | append: ', ' | append: shop.address.province -%}
+                {%- else -%}
+                  {%- assign city_line = shop.address.province -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- if shop.address.zip != blank -%}
+                {%- if city_line != blank -%}
+                  {%- assign city_line = city_line | append: ' ' | append: shop.address.zip -%}
+                {%- else -%}
+                  {%- assign city_line = shop.address.zip -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- if city_line != blank -%}
+                {{ city_line | escape }}<br>
+              {%- endif -%}
+              {%- if shop.address.country != blank -%}
+                {{ shop.address.country | escape }}
+              {%- endif -%}
+            </address>
+          </li>
+        {%- endif -%}
+      </ul>
+
+      {%- if section.settings.show_policy_link -%}
+        {%- for policy in shop.policies -%}
+          {%- if policy.title == 'Contact information' or policy.url contains 'contact-information' -%}
+            <p class="royale-contact-details__policy-link">
+              <a href="{{ policy.url }}">{{ 'royale.contact.full_contact_policy' | t }}</a>
+            </p>
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .royale-contact-details {
+    padding-block: var(--royale-contact-pad-block, 1.5rem);
+  }
+
+  .royale-contact-details__inner {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .royale-contact-details__heading {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .royale-contact-details__list {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .royale-contact-details__item {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .royale-contact-details__label {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+  }
+
+  .royale-contact-details__value {
+    color: var(--color-foreground);
+    text-decoration: none;
+    font-style: normal;
+    line-height: 1.45;
+  }
+
+  a.royale-contact-details__value:hover {
+    text-decoration: underline;
+  }
+
+  .royale-contact-details__address {
+    display: block;
+  }
+
+  .royale-contact-details__policy-link {
+    margin: 1.25rem 0 0;
+    font-size: 0.875rem;
+  }
+
+  .royale-contact-details__policy-link a {
+    color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.royale_contact_details",
+  "tag": "section",
+  "class": "royale-contact-details-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Reach us directly"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policy_link",
+      "label": "t:settings.royale_contact_show_policy_link",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_contact_details"
+    }
+  ]
+}
+{% endschema %}

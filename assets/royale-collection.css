@@ -1,0 +1,235 @@
+/* ==========================================================================
+   ROYALE DECANTS — COLLECTION PAGE HEADER
+   Loaded on collection pages only (snippets/stylesheets.liquid).
+   Title (heading section) → one row with the trust line on the left and the
+   search field on the right → hairline → filters. Stacks neatly on phones.
+   ========================================================================== */
+
+/* ---------- title ---------- */
+html .shopify-section:has(+ .shopify-section collection-component) .layout-panel-flex {
+  padding-block: 34px 0 !important;
+}
+
+html .shopify-section:has(+ .shopify-section collection-component) .text-block:has(> h1) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html .shopify-section:has(+ .shopify-section collection-component) .text-block:has(> h1)::before {
+  content: 'Shop the collection';
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a5803b;
+  font-family: var(--font-body--family, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) 0 50% / 18px 1px no-repeat;
+  padding-left: 26px;
+}
+
+html .shopify-section:has(+ .shopify-section collection-component) h1 {
+  margin: 0 !important;
+  color: #1a1c1d;
+  font-size: clamp(30px, 3vw, 42px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.08 !important;
+}
+
+/* ---------- trust line: quiet inline text with gold icons ---------- */
+html .collection-wrapper .collection-trust-line {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin: 10px 0 18px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid #e6dfd4;
+  box-sizing: content-box;
+}
+
+html .collection-trust-line .royale-trust-pills--collection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+}
+
+html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__item {
+  gap: 7px;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__icon {
+  width: 17px;
+  height: 17px;
+  color: #a5803b;
+}
+
+html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__label {
+  color: #4a4441;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* ---------- search: pill field, right of the trust line ---------- */
+html .collection-wrapper .royale-collection-search {
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  width: min(380px, 100%);
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+html .collection-wrapper .royale-collection-search__form {
+  max-width: none;
+  min-height: 46px;
+  border-color: #e0d6c8;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(26 28 29 / 0.04);
+}
+
+html .collection-wrapper .royale-collection-search__icon {
+  width: 2.75rem;
+}
+
+html .collection-wrapper .royale-collection-search__input {
+  height: 46px;
+  background: transparent !important;
+  font-size: 15px;
+}
+
+html .collection-wrapper .royale-collection-search__submit {
+  min-height: 0;
+  margin: 5px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #681c28;
+  color: #ffffff;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html .collection-wrapper .royale-collection-search__submit:hover {
+  background: #4f141e;
+}
+
+/* ---------- tablets / small laptops: search drops under the trust line ---------- */
+@media screen and (min-width: 750px) and (max-width: 1099px) {
+  html .collection-wrapper .collection-trust-line {
+    min-height: 0;
+    margin: 12px 0 14px;
+    padding: 0;
+    border: 0;
+  }
+
+  html .collection-wrapper .royale-collection-search {
+    grid-row: auto;
+    justify-self: start;
+    width: min(420px, 100%);
+    margin: 0 0 18px;
+  }
+}
+
+/* ---------- phones: title → one-line trust → full-width search → filters ---------- */
+@media screen and (max-width: 749px) {
+  html .shopify-section:has(+ .shopify-section collection-component) .layout-panel-flex {
+    padding-block: 22px 0 !important;
+  }
+
+  html .shopify-section:has(+ .shopify-section collection-component) .text-block:has(> h1) {
+    gap: 6px;
+  }
+
+  html .shopify-section:has(+ .shopify-section collection-component) .text-block:has(> h1)::before {
+    font-size: 10.5px;
+  }
+
+  html .shopify-section:has(+ .shopify-section collection-component) h1 {
+    font-size: 30px !important;
+  }
+
+  html .collection-wrapper .collection-trust-line {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 10px 0 14px;
+    padding: 0 16px;
+    border: 0;
+    box-sizing: border-box;
+  }
+
+  html .collection-trust-line .royale-trust-pills--collection {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__item {
+    flex: 0 1 auto;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+  }
+
+  html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  html .collection-trust-line .royale-trust-pills--collection .royale-trust-pills__label {
+    font-size: clamp(10.5px, 2.95vw, 11.5px);
+    letter-spacing: 0;
+  }
+
+  html .collection-wrapper .royale-collection-search {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 6px;
+    padding: 0 16px 16px;
+    border-bottom: 1px solid #e6dfd4;
+    box-sizing: border-box;
+  }
+
+  html .collection-wrapper .royale-collection-search__form {
+    min-height: 44px;
+  }
+
+  html .collection-wrapper .royale-collection-search__icon {
+    display: inline-flex;
+    width: 2.5rem;
+  }
+
+  html .collection-wrapper .royale-collection-search__input {
+    height: 44px;
+    padding-inline-start: 0;
+    font-size: 16px; /* avoids iOS zoom */
+  }
+
+  html .collection-wrapper .royale-collection-search__submit {
+    display: none;
+  }
+}

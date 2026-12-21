@@ -1,0 +1,18 @@
+{%- doc -%}
+  Collection product-card purchase controls (sizes + add to cart).
+  Internal block for collection product cards; styles live on the shared snippet.
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product
+-%}
+
+{% render 'collection-card-actions', product: product, block_id: block.id %}
+
+{% schema %}
+{
+  "name": "Collection card actions",
+  "tag": null,
+  "settings": []
+}
+{% endschema %}

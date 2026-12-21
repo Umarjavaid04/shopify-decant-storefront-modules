@@ -1,0 +1,1868 @@
+{% comment %}
+  Section contract.
+  Homepage social-proof band: store-wide Judge.me aggregate + featured reviews,
+  shown as a slow, continuously scrolling row of review cards.
+  Source: shop.metafields.judgeme.all_reviews_count / all_reviews_rating
+  and shop.metafields.judgeme.featured_carousel (data source only).
+  Placed once between New Releases and Best Sellers. Does not replace review_qyraka.
+
+  Motion: auto-scroll pauses on hover, focus, touch/drag, while the review
+  modal is open, when off-screen, and is disabled for prefers-reduced-motion.
+  @example
+  <!-- templates/index.json between collection_NfXk48 and collection_fFfzAL -->
+{% endcomment %}
+
+{% liquid
+  unless section.settings.enable_section == false
+    assign carousel = shop.metafields.judgeme.featured_carousel
+    assign jm_count_mf = shop.metafields.judgeme.all_reviews_count
+    assign jm_rating_mf = shop.metafields.judgeme.all_reviews_rating
+
+    assign has_carousel = false
+    if carousel != blank
+      assign has_carousel = true
+    endif
+
+    assign jm_has_aggregate = false
+    assign jm_count = 0
+    assign jm_rating_display = ''
+    if jm_count_mf != blank and jm_rating_mf != blank
+      assign jm_count = jm_count_mf | plus: 0
+      if jm_count > 0
+        assign jm_has_aggregate = true
+        assign jm_rating_display = jm_rating_mf | plus: 0 | round: 1
+      endif
+    endif
+
+    assign strip_heading = section.settings.heading | default: 'Loved by fragrance lovers'
+    assign strip_label = section.settings.label | default: 'Real customer reviews'
+    if strip_label == 'Reviews from across our store'
+      assign strip_label = 'Real customer reviews'
+    endif
+    assign see_all_label = section.settings.see_all_label | default: 'See all'
+    assign max_reviews = section.settings.max_reviews | default: 8
+    if max_reviews < 1
+      assign max_reviews = 1
+    elsif max_reviews > 12
+      assign max_reviews = 12
+    endif
+
+    assign autoplay = true
+    if section.settings.autoplay == false
+      assign autoplay = false
+    endif
+    assign speed = section.settings.speed | default: 28
+
+    assign pad_desktop = section.settings.padding_desktop | default: 24
+    assign pad_mobile = section.settings.padding_mobile | default: 18
+    assign show_reassurance = section.settings.show_reassurance
+
+    assign show_free_shipping = false
+    assign threshold_money = ''
+    if settings.enable_free_shipping_bar
+      assign threshold_major = settings.free_shipping_threshold_amount | default: 49
+      if threshold_major != blank
+        assign threshold_cents = threshold_major | times: 100
+        assign threshold_money = threshold_cents | money_without_trailing_zeros | strip_html
+        assign show_free_shipping = true
+      endif
+    endif
+
+    assign see_all_href = section.settings.see_all_anchor | default: '#all-reviews'
+
+    assign jm_full = 0
+    assign jm_half = false
+    if jm_has_aggregate
+      assign jm_rating_num = jm_rating_mf | plus: 0
+      assign jm_full = jm_rating_num | floor
+      assign jm_frac = jm_rating_num | minus: jm_full
+      if jm_frac >= 0.25 and jm_frac < 0.75
+        assign jm_half = true
+      elsif jm_frac >= 0.75
+        assign jm_full = jm_full | plus: 1
+      endif
+      if jm_full > 5
+        assign jm_full = 5
+        assign jm_half = false
+      endif
+    endif
+  endunless
+%}
+
+{% if section.settings.enable_section != false and has_carousel %}
+  <section
+    id="royale-reviews-strip-{{ section.id }}"
+    class="royale-reviews-strip"
+    data-royale-reviews-strip
+    data-max-reviews="{{ max_reviews }}"
+    data-autoplay="{{ autoplay }}"
+    data-speed="{{ speed }}"
+    {% if jm_has_aggregate %}data-aggregate="★ {{ jm_rating_display }} ({{ jm_count }})"{% endif %}
+    style="
+      --rrs-pad-desktop: {{ pad_desktop }}px;
+      --rrs-pad-mobile: {{ pad_mobile }}px;
+      --rrs-bg: {{ section.settings.background_color | default: '#FAF7F0' }};
+      --rrs-burgundy: #681C28;
+      --rrs-gold: #BE9B62;
+      --rrs-text: #1A1C1D;
+      --rrs-muted: #5C5854;
+      --rrs-border: #E6DFD4;
+    "
+    aria-label="{{ strip_label | escape }}"
+  >
+    <div class="royale-reviews-strip__inner">
+      <header class="royale-reviews-strip__head">
+        <div class="royale-reviews-strip__titles">
+          <p class="royale-reviews-strip__eyebrow">
+            <span class="royale-reviews-strip__eyebrow-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none"><path d="m4 8.3 2.6 2.5L12 5.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            {{ strip_label | escape }}
+          </p>
+          <h2 class="royale-reviews-strip__heading">{{ strip_heading | escape }}</h2>
+        </div>
+
+        <div class="royale-reviews-strip__summary">
+          {% if jm_has_aggregate %}
+            <div
+              class="royale-reviews-strip__rating"
+              role="img"
+              aria-label="Rated {{ jm_rating_display }} out of 5 from {{ jm_count }} {% if jm_count == 1 %}review{% else %}reviews{% endif %}"
+            >
+              <span class="royale-reviews-strip__score" aria-hidden="true">{{ jm_rating_display }}</span>
+              <span class="royale-reviews-strip__rating-meta" aria-hidden="true">
+                <span class="royale-reviews-strip__stars">
+                  {%- assign half_left = jm_half -%}
+                  {%- for i in (1..5) -%}
+                    {%- if i <= jm_full -%}
+                      <span class="royale-reviews-strip__star is-on">★</span>
+                    {%- elsif half_left -%}
+                      <span class="royale-reviews-strip__star is-half">★</span>
+                      {%- assign half_left = false -%}
+                    {%- else -%}
+                      <span class="royale-reviews-strip__star">★</span>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </span>
+                <span class="royale-reviews-strip__count">
+                  {%- if jm_count == 1 -%}Based on 1 review{%- else -%}Based on {{ jm_count }} reviews{%- endif -%}
+                </span>
+              </span>
+            </div>
+          {% endif %}
+
+          <div class="royale-reviews-strip__controls">
+            <button
+              type="button"
+              class="royale-reviews-strip__arrow"
+              data-royale-rrs-prev
+              aria-label="Previous reviews"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button
+              type="button"
+              class="royale-reviews-strip__arrow"
+              data-royale-rrs-next
+              aria-label="Next reviews"
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <a
+              class="royale-reviews-strip__see-all"
+              href="{{ see_all_href | escape }}"
+              data-royale-reviews-see-all
+            >
+              {{ see_all_label | escape }}
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <div
+      class="royale-reviews-strip__viewport"
+      data-royale-rrs-viewport
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Customer reviews"
+    >
+      <div class="royale-reviews-strip__track" data-royale-rrs-track role="list"></div>
+    </div>
+
+    {% if show_reassurance %}
+      <div class="royale-reviews-strip__inner">
+        <ul class="royale-reviews-strip__reassure" role="list">
+          <li class="royale-reviews-strip__reassure-item">
+            <span class="royale-reviews-strip__reassure-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.25 18.5 5.6v5.55c0 4.15-2.7 7.55-6.5 8.85-3.8-1.3-6.5-4.7-6.5-8.85V5.6L12 3.25Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.9 11.9 2.2 2.2 4-4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>100% authentic fragrances</span>
+          </li>
+          <li class="royale-reviews-strip__reassure-item">
+            <span class="royale-reviews-strip__reassure-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M10.25 4.25h3.5c.55 0 1 .45 1 1v1.1h-5.5v-1.1c0-.55.45-1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.75 6.35h4.5l.85 1.4v11.1c0 .97-.78 1.75-1.75 1.75h-2.7c-.97 0-1.75-.78-1.75-1.75V7.75l.85-1.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.75 11.25h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span>Hand-decanted, carefully packed</span>
+          </li>
+          {% if show_free_shipping %}
+            <li class="royale-reviews-strip__reassure-item">
+              <span class="royale-reviews-strip__reassure-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M2.75 6.75h10.5v9H2.75z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.25 9.75h4l3 3.25v2.75h-7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="6.75" cy="17.75" r="1.75" stroke="currentColor" stroke-width="1.6"/><circle cx="16.75" cy="17.75" r="1.75" stroke="currentColor" stroke-width="1.6"/></svg>
+              </span>
+              <span>Free US shipping over {{ threshold_money }}</span>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div
+      class="royale-reviews-strip__jm-source"
+      data-royale-rrs-jm-root
+      hidden
+      aria-hidden="true"
+    >
+      <div class="jdgm-carousel-wrapper royale-reviews-strip__carousel">
+        {{ carousel }}
+      </div>
+    </div>
+
+    <style>
+      #royale-rrs-modal-{{ section.id }}:not(.is-open) {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <div
+      id="royale-rrs-modal-{{ section.id }}"
+      class="royale-rrs-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="royale-rrs-modal-title-{{ section.id }}"
+      aria-hidden="true"
+      hidden
+      data-royale-rrs-modal
+    >
+      <div class="royale-rrs-modal__dialog" role="document">
+        <button
+          type="button"
+          class="royale-rrs-modal__close"
+          data-royale-rrs-close
+          aria-label="Close review"
+        >
+          ×
+        </button>
+        <div class="royale-rrs-modal__stars" data-royale-rrs-stars aria-hidden="true"></div>
+        <h3 class="royale-rrs-modal__title" id="royale-rrs-modal-title-{{ section.id }}">
+          Customer review
+        </h3>
+        <div class="royale-rrs-modal__body" data-royale-rrs-body></div>
+        <div class="royale-rrs-modal__meta">
+          <div class="royale-rrs-modal__author" data-royale-rrs-author></div>
+        </div>
+        <div class="royale-rrs-modal__product" data-royale-rrs-product hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    (() => {
+      const root = document.querySelector('#royale-reviews-strip-{{ section.id }}');
+      if (!(root instanceof HTMLElement) || root.dataset.royaleRrsReady === '1') return;
+      root.dataset.royaleRrsReady = '1';
+
+      const jmRoot = root.querySelector('[data-royale-rrs-jm-root]');
+      const viewport = root.querySelector('[data-royale-rrs-viewport]');
+      const track = root.querySelector('[data-royale-rrs-track]');
+      const modal = root.querySelector('[data-royale-rrs-modal]');
+      const modalClose = root.querySelector('[data-royale-rrs-close]');
+      const modalStars = root.querySelector('[data-royale-rrs-stars]');
+      const modalBody = root.querySelector('[data-royale-rrs-body]');
+      const modalAuthor = root.querySelector('[data-royale-rrs-author]');
+      const modalProduct = root.querySelector('[data-royale-rrs-product]');
+      const seeAll = root.querySelector('[data-royale-reviews-see-all]');
+      const prevBtn = root.querySelector('[data-royale-rrs-prev]');
+      const nextBtn = root.querySelector('[data-royale-rrs-next]');
+      const maxReviews = Math.max(1, Math.min(12, parseInt(root.dataset.maxReviews || '8', 10) || 8));
+      const autoplayEnabled = root.dataset.autoplay !== 'false';
+      const SPEED = Math.max(8, Math.min(80, parseFloat(root.dataset.speed || '28') || 28)); // px per second
+      const RESUME_DELAY = 2500;
+      const EXCERPT_CHARS = 140;
+      const DRAG_CLICK_PX = 8;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const productUrlCache = new Map();
+      let previouslyFocused = null;
+      let reviewData = [];
+      let allReviews = [];
+      const modalTitle = modal?.querySelector('.royale-rrs-modal__title');
+      let built = false;
+      let activePointer = null;
+      let observer = null;
+      let enhanceTimer = null;
+      const abort = new AbortController();
+      const { signal } = abort;
+
+      /* ---------------- data ---------------- */
+
+      function textOf(el) {
+        return (el?.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function uniqueSourceItems() {
+        if (!jmRoot) return [];
+        const seen = new Set();
+        const out = [];
+        for (const el of jmRoot.querySelectorAll('.jdgm-carousel-item')) {
+          if (!(el instanceof HTMLElement)) continue;
+          if (el.getAttribute('data-ct-clone') === '1') continue;
+          const id = el.getAttribute('data-review-id') || textOf(el);
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          out.push(el);
+        }
+        return out;
+      }
+
+      function starCount(item) {
+        const on = item.querySelectorAll('.jdgm-carousel-item__review-rating .jdgm--on').length;
+        const half = item.querySelectorAll('.jdgm-carousel-item__review-rating .jdgm--half').length;
+        return Math.min(5, on + (half ? 0.5 : 0));
+      }
+
+      function starsHtml(rating) {
+        let html = '';
+        for (let i = 1; i <= 5; i += 1) {
+          if (rating >= i) html += '<span class="royale-rrs-card__star is-on" aria-hidden="true">★</span>';
+          else if (rating >= i - 0.5)
+            html += '<span class="royale-rrs-card__star is-half" aria-hidden="true">★</span>';
+          else html += '<span class="royale-rrs-card__star" aria-hidden="true">★</span>';
+        }
+        return html;
+      }
+
+      function isVerifiedBuyer(item) {
+        if (!(item instanceof HTMLElement)) return false;
+        if (item.matches('[data-verified-buyer="true"], [data-verified-purchase="true"], [data-verified="true"]')) {
+          return true;
+        }
+        return Boolean(
+          item.querySelector(
+            '.jdgm-carousel-item__verified, .jdgm-verified, .jdgm-rev__buyer-badge, [data-verified-buyer="true"], [data-verified-purchase="true"], [data-verified="true"]'
+          )
+        );
+      }
+
+      function cleanProductPath(url) {
+        if (!url) return null;
+        try {
+          const parsed = new URL(url, window.location.origin);
+          if (parsed.pathname.indexOf('/products/') !== 0) return null;
+          return parsed.pathname;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function handleFromImageSrc(src) {
+        if (!src) return null;
+        const match = src.match(/rd-photo-([a-z0-9\-]+?)(?:_\d+x\d+)?\.(?:jpe?g|png|webp)/i);
+        return match ? match[1] : null;
+      }
+
+      function shortProductTitle(title) {
+        return (title || '').split(' – ')[0].trim();
+      }
+
+      function resolveProductUrl(productEl, title, imgSrc) {
+        const native = productEl.querySelector('a[href*="/products/"]');
+        if (native) return Promise.resolve(cleanProductPath(native.getAttribute('href')));
+
+        const fromImg = handleFromImageSrc(imgSrc);
+        if (fromImg) return Promise.resolve(`/products/${fromImg}`);
+
+        const key = (title || '').trim().toLowerCase();
+        if (!key) return Promise.resolve(null);
+        if (productUrlCache.has(key)) return productUrlCache.get(key);
+
+        const endpoint =
+          '/search/suggest.json?q=' + encodeURIComponent(title) + '&resources[type]=product&resources[limit]=5';
+        const pending = fetch(endpoint, { signal })
+          .then((res) => res.json())
+          .then((data) => {
+            const products = (((data || {}).resources || {}).results || {}).products || [];
+            // Only accept an exact title match — never assign a random/first result.
+            const exact = products.find((item) => (item.title || '').trim().toLowerCase() === key);
+            return exact ? cleanProductPath(exact.url) : null;
+          })
+          .catch(() => null);
+        productUrlCache.set(key, pending);
+        return pending;
+      }
+
+      function collectReviews() {
+        const sources = uniqueSourceItems();
+        if (!sources.length) return false;
+        const next = [];
+        for (const item of sources) {
+          const bodyEl = item.querySelector('.jdgm-carousel-item__review-body');
+          const authorEl =
+            item.querySelector('.jdgm-carousel-item__reviewer-name') ||
+            item.querySelector('.jdgm-carousel-item__reviewer');
+          const productEl = item.querySelector('.jdgm-carousel-item__product');
+          const body = textOf(bodyEl);
+          if (!body) continue;
+
+          const author = textOf(authorEl);
+          const rating = starCount(item) || 0;
+          const verified = isVerifiedBuyer(item);
+          let product = null;
+
+          if (productEl instanceof HTMLElement) {
+            const img = productEl.querySelector('img, .jdgm-carousel-item__product-image');
+            if (img instanceof HTMLElement) {
+              const src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+              const alt = img.getAttribute('alt') || '';
+              const title = textOf(productEl.querySelector('.jdgm-carousel-item__product-title')) || alt;
+              if (src) product = { src, title, el: productEl };
+            }
+          }
+
+          next.push({ rating, body, author, verified, product });
+        }
+        if (!next.length) return false;
+        allReviews = next;
+        reviewData = next.slice(0, maxReviews);
+        return true;
+      }
+
+      /* ---------------- modal ---------------- */
+
+      function openModal(data) {
+        if (!(modal instanceof HTMLElement)) return;
+        if (modalStars) modalStars.innerHTML = starsHtml(data.rating);
+        if (modalBody) modalBody.textContent = data.body;
+        if (modalAuthor) modalAuthor.textContent = data.author || '';
+        if (modalProduct) {
+          if (data.productHtml) {
+            modalProduct.innerHTML = data.productHtml;
+            modalProduct.hidden = false;
+          } else {
+            modalProduct.innerHTML = '';
+            modalProduct.hidden = true;
+          }
+        }
+        previouslyFocused = document.activeElement;
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        modal.classList.add('is-open');
+        document.documentElement.style.overflow = 'hidden';
+        pause('modal');
+        requestAnimationFrame(() => modalClose?.focus());
+      }
+
+      /** "See all": every store review in one scrollable panel (no separate reviews page needed). */
+      function openAllModal() {
+        if (!(modal instanceof HTMLElement)) return;
+        if (!allReviews.length) collectReviews();
+        if (!allReviews.length) return;
+        modal.classList.add('is-list');
+        if (modalStars) modalStars.innerHTML = '';
+        if (modalTitle) {
+          const agg = root.dataset.aggregate || '';
+          modalTitle.textContent = agg ? `Customer reviews · ${agg}` : 'Customer reviews';
+        }
+        if (modalAuthor) modalAuthor.textContent = '';
+        if (modalProduct) {
+          modalProduct.innerHTML = '';
+          modalProduct.hidden = true;
+        }
+        if (modalBody) {
+          modalBody.textContent = '';
+          const list = document.createElement('ul');
+          list.className = 'royale-rrs-list';
+          list.setAttribute('role', 'list');
+          for (const data of allReviews) {
+            const li = document.createElement('li');
+            li.className = 'royale-rrs-list__item';
+            const head = document.createElement('div');
+            head.className = 'royale-rrs-list__head';
+            const stars = document.createElement('span');
+            stars.className = 'royale-rrs-list__stars';
+            stars.setAttribute('role', 'img');
+            stars.setAttribute('aria-label', `Rated ${data.rating} out of 5`);
+            stars.innerHTML = starsHtml(data.rating);
+            head.appendChild(stars);
+            const who = document.createElement('span');
+            who.className = 'royale-rrs-list__author';
+            who.textContent = data.author || 'Royale customer';
+            head.appendChild(who);
+            if (data.verified) {
+              const badge = document.createElement('span');
+              badge.className = 'royale-rrs-list__verified';
+              badge.textContent = 'Verified buyer';
+              head.appendChild(badge);
+            }
+            li.appendChild(head);
+            const body = document.createElement('p');
+            body.className = 'royale-rrs-list__body';
+            body.textContent = data.body;
+            li.appendChild(body);
+            if (data.product?.title) {
+              const prod = document.createElement('p');
+              prod.className = 'royale-rrs-list__product';
+              prod.textContent = shortProductTitle(data.product.title);
+              li.appendChild(prod);
+            }
+            list.appendChild(li);
+          }
+          modalBody.appendChild(list);
+        }
+        previouslyFocused = document.activeElement;
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        modal.classList.add('is-open');
+        document.documentElement.style.overflow = 'hidden';
+        pause('modal');
+        requestAnimationFrame(() => modalClose?.focus());
+      }
+
+      function closeModal() {
+        if (!(modal instanceof HTMLElement) || !modal.classList.contains('is-open')) return;
+        modal.classList.remove('is-list');
+        if (modalTitle) modalTitle.textContent = 'Customer review';
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.hidden = true;
+        document.documentElement.style.overflow = '';
+        if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus({ preventScroll: true });
+        previouslyFocused = null;
+        resume('modal');
+      }
+
+      /* ---------------- cards ---------------- */
+
+      function initialOf(name) {
+        const clean = (name || '').trim();
+        return clean ? clean.charAt(0).toUpperCase() : '★';
+      }
+
+      function createCard(data, isClone) {
+        const needsMore = data.body.length > EXCERPT_CHARS;
+        const excerpt = needsMore ? `${data.body.slice(0, EXCERPT_CHARS).trim()}…` : data.body;
+        const card = document.createElement('article');
+        card.className = 'royale-rrs-card';
+        card.setAttribute('role', 'listitem');
+        if (isClone) {
+          card.setAttribute('aria-hidden', 'true');
+          card.dataset.rrsClone = '1';
+        }
+
+        const top = document.createElement('div');
+        top.className = 'royale-rrs-card__top';
+        const stars = document.createElement('div');
+        stars.className = 'royale-rrs-card__stars';
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', `Rated ${data.rating} out of 5`);
+        stars.innerHTML = starsHtml(data.rating);
+        if (data.rating > 0) top.appendChild(stars);
+        else top.appendChild(document.createElement('span'));
+        const mark = document.createElement('span');
+        mark.className = 'royale-rrs-card__mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = '”';
+        top.appendChild(mark);
+        card.appendChild(top);
+
+        const quote = document.createElement('p');
+        quote.className = 'royale-rrs-card__quote';
+        quote.textContent = excerpt;
+        card.appendChild(quote);
+
+        if (needsMore) {
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'royale-rrs-card__more';
+          more.setAttribute('aria-haspopup', 'dialog');
+          more.textContent = 'Read full review';
+          if (isClone) more.tabIndex = -1;
+          more.addEventListener(
+            'click',
+            (event) => {
+              event.preventDefault();
+              if (activePointer?.moved) {
+                event.stopPropagation();
+                return;
+              }
+              openModal({
+                rating: data.rating,
+                body: data.body,
+                author: data.author,
+                productHtml: card.querySelector('[data-rrs-product-inner]')?.outerHTML || '',
+              });
+            },
+            { signal }
+          );
+          card.appendChild(more);
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'royale-rrs-card__footer';
+
+        const person = document.createElement('div');
+        person.className = 'royale-rrs-card__person';
+        const avatar = document.createElement('span');
+        avatar.className = 'royale-rrs-card__avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = initialOf(data.author);
+        person.appendChild(avatar);
+
+        const who = document.createElement('div');
+        who.className = 'royale-rrs-card__who';
+        const name = document.createElement('span');
+        name.className = 'royale-rrs-card__author';
+        name.textContent = data.author || 'Royale customer';
+        who.appendChild(name);
+        if (data.verified) {
+          const badge = document.createElement('span');
+          badge.className = 'royale-rrs-card__verified';
+          badge.innerHTML =
+            '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="m4.9 8.2 2 1.9 4.2-4.3" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified buyer';
+          who.appendChild(badge);
+        }
+        person.appendChild(who);
+        footer.appendChild(person);
+
+        if (data.product) {
+          const productWrap = document.createElement('div');
+          productWrap.className = 'royale-rrs-card__product';
+          productWrap.dataset.rrsProductInner = '';
+
+          const img = document.createElement('img');
+          img.className = 'royale-rrs-card__thumb';
+          img.src = data.product.src;
+          img.alt = '';
+          img.width = 32;
+          img.height = 32;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          productWrap.appendChild(img);
+
+          const title = document.createElement('span');
+          title.className = 'royale-rrs-card__product-title';
+          title.textContent = shortProductTitle(data.product.title) || 'View product';
+          productWrap.appendChild(title);
+          footer.appendChild(productWrap);
+
+          resolveProductUrl(data.product.el, data.product.title, data.product.src).then((href) => {
+            if (!href || !productWrap.isConnected) return;
+            const link = document.createElement('a');
+            link.className = 'royale-rrs-card__product-link';
+            link.href = href;
+            link.setAttribute('aria-label', data.product.title ? `Shop ${data.product.title}` : 'View product');
+            if (isClone) link.tabIndex = -1;
+            productWrap.replaceWith(link);
+            link.appendChild(productWrap);
+            link.addEventListener(
+              'click',
+              (event) => {
+                if (activePointer?.moved) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              },
+              { signal }
+            );
+          });
+        } else {
+          const storeChip = document.createElement('div');
+          storeChip.className = 'royale-rrs-card__product royale-rrs-card__product--store';
+          storeChip.innerHTML =
+            '<span class="royale-rrs-card__store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5 5.5 4.75h13L20 9.5M4 9.5h16M4 9.5c0 1.4 1.15 2.5 2.6 2.5s2.6-1.1 2.6-2.5c0 1.4 1.15 2.5 2.6 2.5s2.6-1.1 2.6-2.5c0 1.4 1.15 2.5 2.6 2.5S20 10.9 20 9.5M5.5 12v7.25h13V12" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 19.25v-4h4v4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>' +
+            '<span class="royale-rrs-card__product-title">Store review · Royale Decants</span>';
+          footer.appendChild(storeChip);
+        }
+
+        card.appendChild(footer);
+        return card;
+      }
+
+      function buildCards() {
+        if (!(track instanceof HTMLElement) || !jmRoot) return false;
+        if (!reviewData.length && !collectReviews()) return false;
+
+        const fragment = document.createDocumentFragment();
+        reviewData.forEach((data) => fragment.appendChild(createCard(data, false)));
+        track.replaceChildren(fragment);
+        built = true;
+        root.hidden = false;
+        root.classList.add('is-ready');
+        setupLoop();
+        return true;
+      }
+
+      function scheduleBuild() {
+        if (built) return;
+        if (buildCards()) {
+          if (observer) observer.disconnect();
+          return;
+        }
+        if (enhanceTimer) clearTimeout(enhanceTimer);
+        enhanceTimer = window.setTimeout(scheduleBuild, 400);
+      }
+
+      /* ---------------- motion ---------------- */
+
+      const pauseReasons = new Set();
+      let rafId = 0;
+      let lastTs = 0;
+      let pos = 0;
+      let setWidth = 0;
+      let loopReady = false;
+      let resumeTimer = 0;
+
+      function measureSet() {
+        const originals = [...track.children].filter((el) => !el.dataset.rrsClone);
+        if (!originals.length) return 0;
+        const first = originals[0];
+        const firstClone = track.querySelector('[data-rrs-clone]');
+        if (firstClone) return firstClone.offsetLeft - first.offsetLeft;
+        const gap = parseFloat(getComputedStyle(track).columnGap || '0') || 0;
+        return originals.reduce((sum, el) => sum + el.offsetWidth + gap, 0);
+      }
+
+      function setupLoop() {
+        if (!autoplayEnabled || reducedMotion.matches) {
+          root.classList.add('is-static');
+          return;
+        }
+        // Only loop if there's more content than fits.
+        if (track.scrollWidth <= viewport.clientWidth + 8) {
+          root.classList.add('is-static');
+          return;
+        }
+        // Append one full clone set (twice if the set is narrower than the viewport).
+        const originals = [...track.children];
+        const copies = track.scrollWidth < viewport.clientWidth * 2 ? 2 : 1;
+        for (let c = 0; c < copies; c += 1) {
+          reviewData.forEach((data) => track.appendChild(createCard(data, true)));
+        }
+        setWidth = measureSet();
+        loopReady = setWidth > 0 && originals.length > 0;
+        pos = viewport.scrollLeft;
+        if (loopReady) start();
+      }
+
+      function step(ts) {
+        rafId = 0;
+        if (!loopReady || pauseReasons.size) return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(64, ts - lastTs);
+        lastTs = ts;
+        pos += (SPEED * dt) / 1000;
+        if (pos >= setWidth) pos -= setWidth;
+        viewport.scrollLeft = pos;
+        rafId = requestAnimationFrame(step);
+      }
+
+      function start() {
+        if (!loopReady || rafId || pauseReasons.size) return;
+        lastTs = 0;
+        pos = viewport.scrollLeft;
+        if (pos >= setWidth) {
+          pos -= setWidth;
+          viewport.scrollLeft = pos;
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      function pause(reason) {
+        pauseReasons.add(reason);
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+
+      function resume(reason) {
+        pauseReasons.delete(reason);
+        start();
+      }
+
+      function pauseThenResume(reason, delay) {
+        pause(reason);
+        clearTimeout(resumeTimer);
+        resumeTimer = window.setTimeout(() => resume(reason), delay);
+      }
+
+      function normalizeManualScroll() {
+        if (!loopReady) return;
+        if (viewport.scrollLeft >= setWidth) viewport.scrollLeft -= setWidth;
+        else if (viewport.scrollLeft <= 0) viewport.scrollLeft += setWidth;
+      }
+
+      function cardStep() {
+        const card = track.querySelector('.royale-rrs-card');
+        const gap = parseFloat(getComputedStyle(track).columnGap || '0') || 0;
+        return card ? card.offsetWidth + gap : 280;
+      }
+
+      function nudge(dir) {
+        pauseThenResume('nav', 4000);
+        if (loopReady && dir < 0 && viewport.scrollLeft < cardStep()) {
+          viewport.scrollLeft += setWidth;
+        }
+        viewport.scrollBy({ left: dir * cardStep(), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      }
+
+      prevBtn?.addEventListener('click', () => nudge(-1), { signal });
+      nextBtn?.addEventListener('click', () => nudge(1), { signal });
+
+      if (viewport instanceof HTMLElement) {
+        viewport.addEventListener(
+          'mouseenter',
+          () => pause('hover'),
+          { signal }
+        );
+        viewport.addEventListener(
+          'mouseleave',
+          () => resume('hover'),
+          { signal }
+        );
+        viewport.addEventListener('focusin', () => pause('focus'), { signal });
+        viewport.addEventListener(
+          'focusout',
+          (event) => {
+            if (!viewport.contains(event.relatedTarget)) resume('focus');
+          },
+          { signal }
+        );
+        viewport.addEventListener('wheel', () => pauseThenResume('wheel', RESUME_DELAY), { passive: true, signal });
+        viewport.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              nudge(1);
+            } else if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              nudge(-1);
+            }
+          },
+          { signal }
+        );
+        viewport.addEventListener(
+          'scroll',
+          () => {
+            if (pauseReasons.size && !pauseReasons.has('hover')) normalizeManualScroll();
+          },
+          { passive: true, signal }
+        );
+
+        viewport.addEventListener(
+          'pointerdown',
+          (event) => {
+            if (!(event instanceof PointerEvent) || !event.isPrimary) return;
+            activePointer = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+            pause('touch');
+            clearTimeout(resumeTimer);
+          },
+          { passive: true, signal }
+        );
+        viewport.addEventListener(
+          'pointermove',
+          (event) => {
+            if (!(event instanceof PointerEvent) || !activePointer || event.pointerId !== activePointer.id) return;
+            if (Math.hypot(event.clientX - activePointer.x, event.clientY - activePointer.y) >= DRAG_CLICK_PX) {
+              activePointer.moved = true;
+            }
+          },
+          { passive: true, signal }
+        );
+        const clearPointer = (event) => {
+          if (!(event instanceof PointerEvent) || !activePointer || event.pointerId !== activePointer.id) return;
+          const finished = activePointer;
+          window.setTimeout(() => {
+            if (activePointer === finished) activePointer = null;
+          }, 0);
+          pauseThenResume('touch', RESUME_DELAY);
+        };
+        viewport.addEventListener('pointerup', clearPointer, { passive: true, signal });
+        viewport.addEventListener('pointercancel', clearPointer, { passive: true, signal });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => (entry.isIntersecting ? resume('offscreen') : pause('offscreen')));
+          },
+          { threshold: 0.05 }
+        );
+        io.observe(root);
+        signal.addEventListener('abort', () => io.disconnect());
+      }
+
+      document.addEventListener(
+        'visibilitychange',
+        () => (document.hidden ? pause('hidden') : resume('hidden')),
+        { signal }
+      );
+
+      reducedMotion.addEventListener?.(
+        'change',
+        () => {
+          if (reducedMotion.matches) pause('reduced');
+          else resume('reduced');
+        },
+        { signal }
+      );
+
+      let resizeTimer = 0;
+      window.addEventListener(
+        'resize',
+        () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            if (loopReady) setWidth = measureSet() || setWidth;
+          }, 150);
+        },
+        { passive: true, signal }
+      );
+
+      /* ---------------- wiring ---------------- */
+
+      modalClose?.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          closeModal();
+        },
+        { signal }
+      );
+      modal?.addEventListener(
+        'click',
+        (e) => {
+          if (e.target === modal) closeModal();
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'Escape' && modal?.classList.contains('is-open')) {
+            e.preventDefault();
+            closeModal();
+          }
+        },
+        { signal }
+      );
+
+      seeAll?.addEventListener(
+        'click',
+        (event) => {
+          const href = seeAll.getAttribute('href') || '';
+          if (!href.startsWith('#')) return;
+          let target = null;
+          try {
+            target = href.length > 1 && href !== '#all-reviews' ? document.querySelector(href) : null;
+          } catch (err) {
+            target = null;
+          }
+          event.preventDefault();
+          if (!target) {
+            openAllModal();
+            return;
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (typeof history !== 'undefined' && history.replaceState) {
+            history.replaceState(null, '', href);
+          }
+        },
+        { signal }
+      );
+
+      if (jmRoot && 'MutationObserver' in window) {
+        observer = new MutationObserver(() => {
+          if (built) return;
+          scheduleBuild();
+        });
+        observer.observe(jmRoot, { childList: true, subtree: true });
+      }
+
+      scheduleBuild();
+      window.setTimeout(scheduleBuild, 800);
+      window.setTimeout(scheduleBuild, 2000);
+
+      const onUnload = (event) => {
+        const sectionEl = event.target;
+        if (!sectionEl) return;
+        if (sectionEl !== root && !sectionEl.contains?.(root) && event.detail?.sectionId !== '{{ section.id }}') {
+          return;
+        }
+        abort.abort();
+        pause('unload');
+        if (observer) observer.disconnect();
+        if (enhanceTimer) clearTimeout(enhanceTimer);
+        clearTimeout(resumeTimer);
+        closeModal();
+        delete root.dataset.royaleRrsReady;
+        document.removeEventListener('shopify:section:unload', onUnload);
+      };
+      document.addEventListener('shopify:section:unload', onUnload);
+    })();
+  </script>
+{% endif %}
+
+{% stylesheet %}
+  .royale-reviews-strip {
+    position: relative;
+    background: var(--rrs-bg, #faf7f0);
+    color: var(--rrs-text, #1a1c1d);
+    padding-block: calc(var(--rrs-pad-desktop, 24px) + 8px) var(--rrs-pad-desktop, 24px);
+    border-block: 1px solid var(--rrs-border, #e6dfd4);
+    overflow: hidden;
+    /* Breathing room before the next collection block (it has no top spacing of its own). */
+    margin-block-end: clamp(28px, 3.5vw, 48px);
+  }
+
+  .royale-reviews-strip[hidden] {
+    display: none !important;
+  }
+
+  .royale-reviews-strip__inner {
+    width: min(100% - 32px, 1200px);
+    margin-inline: auto;
+  }
+
+  /* ---------- header ---------- */
+  .royale-reviews-strip__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 18px;
+  }
+
+  .royale-reviews-strip__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    color: var(--rrs-burgundy, #681c28);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .royale-reviews-strip__eyebrow-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--rrs-burgundy, #681c28);
+    color: #fff;
+  }
+
+  .royale-reviews-strip__eyebrow-check svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .royale-reviews-strip__heading {
+    margin: 0;
+    color: var(--rrs-text, #1a1c1d);
+    font-family: var(--font-heading--family, serif);
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .royale-reviews-strip__summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 0 0 auto;
+  }
+
+  .royale-reviews-strip__rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 12px;
+    background: #fff;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 999px;
+  }
+
+  .royale-reviews-strip__score {
+    font-family: var(--font-heading--family, serif);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--rrs-text, #1a1c1d);
+  }
+
+  .royale-reviews-strip__rating-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .royale-reviews-strip__stars {
+    display: inline-flex;
+    gap: 1px;
+    color: var(--rrs-gold, #be9b62);
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.5px;
+  }
+
+  .royale-reviews-strip__star {
+    opacity: 0.25;
+  }
+
+  .royale-reviews-strip__star.is-on,
+  .royale-reviews-strip__star.is-half {
+    opacity: 1;
+  }
+
+  .royale-reviews-strip__count {
+    color: var(--rrs-muted, #5c5854);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .royale-reviews-strip__controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .royale-reviews-strip__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--rrs-burgundy, #681c28);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .royale-reviews-strip__arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .royale-reviews-strip__arrow:hover,
+  .royale-reviews-strip__arrow:focus-visible {
+    background: var(--rrs-burgundy, #681c28);
+    border-color: var(--rrs-burgundy, #681c28);
+    color: #fff;
+  }
+
+  .royale-reviews-strip__see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: 6px;
+    color: var(--rrs-burgundy, #681c28);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .royale-reviews-strip__see-all:hover,
+  .royale-reviews-strip__see-all:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- scrolling row ---------- */
+  .royale-reviews-strip__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: none;
+    padding-inline: max(16px, calc((100vw - 1200px) / 2));
+    scroll-padding-inline: max(16px, calc((100vw - 1200px) / 2));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  }
+
+  .royale-reviews-strip__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .royale-reviews-strip__viewport:focus-visible {
+    outline: 2px solid var(--rrs-burgundy, #681c28);
+    outline-offset: -2px;
+  }
+
+  .royale-reviews-strip.is-static .royale-reviews-strip__viewport {
+    scroll-snap-type: x mandatory;
+  }
+
+  .royale-reviews-strip.is-static .royale-rrs-card {
+    scroll-snap-align: start;
+  }
+
+  .royale-reviews-strip__track {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    width: max-content;
+    padding-block: 4px 10px;
+  }
+
+  /* ---------- card ---------- */
+  .royale-rrs-card {
+    flex: 0 0 300px;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 14px;
+    background: #ffffff;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgb(26 28 29 / 0.04), 0 8px 20px -14px rgb(104 28 40 / 0.25);
+    box-sizing: border-box;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    user-select: none;
+  }
+
+  @media (hover: hover) {
+    .royale-rrs-card:hover {
+      transform: translateY(-3px);
+      border-color: #d9c8ad;
+      box-shadow: 0 2px 4px rgb(26 28 29 / 0.05), 0 14px 28px -16px rgb(104 28 40 / 0.35);
+    }
+  }
+
+  .royale-rrs-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .royale-rrs-card__stars {
+    display: inline-flex;
+    gap: 1px;
+    color: var(--rrs-gold, #be9b62);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .royale-rrs-card__star {
+    opacity: 0.25;
+  }
+
+  .royale-rrs-card__star.is-on,
+  .royale-rrs-card__star.is-half {
+    opacity: 1;
+  }
+
+  .royale-rrs-card__mark {
+    margin-top: -6px;
+    color: #eadfcd;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 44px;
+    line-height: 0.8;
+  }
+
+  .royale-rrs-card__quote {
+    margin: 0;
+    color: var(--rrs-text, #1a1c1d);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    min-height: calc(1.5em * 3);
+  }
+
+  .royale-rrs-card__more {
+    align-self: flex-start;
+    margin: -4px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--rrs-burgundy, #681c28);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .royale-rrs-card__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #f0e9df;
+  }
+
+  .royale-rrs-card__person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .royale-rrs-card__avatar {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7a2232, #561620);
+    color: #f5e9d4;
+    font-family: var(--font-heading--family, serif);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .royale-rrs-card__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .royale-rrs-card__author {
+    overflow: hidden;
+    color: var(--rrs-text, #1a1c1d);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .royale-rrs-card__verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #2f6b3c;
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .royale-rrs-card__verified svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .royale-rrs-card__product-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+
+  .royale-rrs-card__product-link:focus-visible {
+    outline: 2px solid var(--rrs-burgundy, #681c28);
+    outline-offset: 2px;
+  }
+
+  .royale-rrs-card__product {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 8px;
+    background: #faf7f0;
+    border-radius: 8px;
+  }
+
+  .royale-rrs-card__product-link:hover .royale-rrs-card__product-title {
+    color: var(--rrs-burgundy, #681c28);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .royale-rrs-card__store-icon {
+    display: inline-flex;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--rrs-burgundy, #681c28);
+  }
+
+  .royale-rrs-card__store-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .royale-rrs-card__thumb {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #fff;
+    padding: 2px;
+    box-sizing: border-box;
+  }
+
+  .royale-rrs-card__product-title {
+    overflow: hidden;
+    color: var(--rrs-muted, #5c5854);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------- reassurance row ---------- */
+  .royale-reviews-strip__reassure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 28px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    color: #4a4541;
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .royale-reviews-strip__reassure-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .royale-reviews-strip__reassure-icon {
+    display: inline-flex;
+    width: 17px;
+    height: 17px;
+    color: var(--rrs-burgundy, #681c28);
+  }
+
+  .royale-reviews-strip__reassure-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .royale-reviews-strip__jm-source {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* ---------- modal ---------- */
+  .royale-rrs-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgb(26 28 29 / 0.55);
+    box-sizing: border-box;
+  }
+
+  .royale-rrs-modal.is-open {
+    display: flex !important;
+  }
+
+  .royale-rrs-modal__dialog {
+    position: relative;
+    width: min(100%, 520px);
+    max-height: min(80vh, 680px);
+    overflow: auto;
+    background: #ffffff;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 16px 40px rgb(26 28 29 / 0.18);
+    font-family: var(--font-body--family, sans-serif);
+    color: var(--rrs-text, #1a1c1d);
+  }
+
+  .royale-rrs-modal__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 50%;
+    background: #faf7f0;
+    color: var(--rrs-burgundy, #681c28);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .royale-rrs-modal__stars {
+    display: flex;
+    gap: 2px;
+    margin: 0 0 12px;
+    color: var(--rrs-gold, #be9b62);
+    font-size: 16px;
+  }
+
+  .royale-rrs-modal__title {
+    margin: 0 0 12px;
+    font-family: var(--font-heading--family, serif);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .royale-rrs-modal__body {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .royale-rrs-modal__meta {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rrs-border, #e6dfd4);
+  }
+
+  .royale-rrs-modal__author {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .royale-rrs-modal__product {
+    margin-top: 14px;
+  }
+
+  .royale-rrs-modal__product[hidden] {
+    display: none !important;
+  }
+
+  /* "See all" list mode */
+  .royale-rrs-modal.is-list .royale-rrs-modal__stars,
+  .royale-rrs-modal.is-list .royale-rrs-modal__meta {
+    display: none;
+  }
+
+  .royale-rrs-modal.is-list .royale-rrs-modal__dialog {
+    width: min(100%, 600px);
+    max-height: min(86vh, 760px);
+    padding-top: 24px;
+  }
+
+  .royale-rrs-modal.is-list .royale-rrs-modal__title {
+    padding-inline-end: 44px;
+  }
+
+  .royale-rrs-list {
+    display: grid;
+    gap: 10px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .royale-rrs-list__item {
+    padding: 14px 16px;
+    border: 1px solid var(--rrs-border, #e6dfd4);
+    border-radius: 12px;
+    background: #fdfbf7;
+  }
+
+  .royale-rrs-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-bottom: 6px;
+  }
+
+  .royale-rrs-list__stars {
+    display: inline-flex;
+    gap: 1px;
+    color: var(--rrs-gold, #be9b62);
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+
+  .royale-rrs-list__stars .royale-rrs-card__star:not(.is-on):not(.is-half) {
+    color: #e3dbcf;
+  }
+
+  .royale-rrs-list__author {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .royale-rrs-list__verified {
+    color: #2f6b3c;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .royale-rrs-list__verified::before {
+    content: '✓ ';
+  }
+
+  .royale-rrs-list__body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .royale-rrs-list__product {
+    margin: 8px 0 0;
+    color: var(--rrs-muted, #5c5854);
+    font-size: 12px;
+  }
+
+  .royale-rrs-list__product::before {
+    content: 'Reviewed: ';
+    font-weight: 600;
+  }
+
+  /* ---------- responsive ---------- */
+  @media screen and (max-width: 749px) {
+    .royale-reviews-strip {
+      padding-block: calc(var(--rrs-pad-mobile, 18px) + 4px) var(--rrs-pad-mobile, 18px);
+    }
+
+    .royale-reviews-strip__inner {
+      width: min(100% - 28px, 1200px);
+    }
+
+    .royale-reviews-strip__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .royale-reviews-strip__summary {
+      width: 100%;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .royale-reviews-strip__arrow {
+      display: none;
+    }
+
+    .royale-reviews-strip__rating {
+      padding: 6px 12px 6px 10px;
+    }
+
+    .royale-reviews-strip__score {
+      font-size: 22px;
+    }
+
+    .royale-reviews-strip__viewport {
+      padding-inline: 14px;
+      scroll-padding-inline: 14px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .royale-reviews-strip__track {
+      gap: 12px;
+    }
+
+    .royale-rrs-card {
+      flex-basis: min(82vw, 300px);
+      width: min(82vw, 300px);
+      padding: 14px 16px 12px;
+    }
+
+    .royale-reviews-strip__reassure {
+      padding-top: 14px;
+      border-top: 1px dashed var(--rrs-border, #e6dfd4);
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 0;
+      margin-top: 12px;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .royale-reviews-strip__reassure-item {
+      flex-direction: column;
+      gap: 5px;
+      padding-inline: 6px;
+    }
+
+    .royale-reviews-strip__reassure-item + .royale-reviews-strip__reassure-item {
+      border-inline-start: 1px solid var(--rrs-border, #e6dfd4);
+    }
+
+    .royale-reviews-strip__reassure-icon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .royale-rrs-card {
+      transition: none;
+    }
+
+    .royale-rrs-card:hover {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.royale_homepage_reviews_strip",
+  "tag": "section",
+  "class": "section-royale-homepage-reviews-strip",
+  "enabled_on": {
+    "templates": ["index", "product"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_section",
+      "label": "t:settings.royale_reviews_strip_enable",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by fragrance lovers"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:settings.royale_reviews_strip_label",
+      "default": "Real customer reviews"
+    },
+    {
+      "type": "text",
+      "id": "see_all_label",
+      "label": "t:settings.royale_reviews_strip_see_all",
+      "default": "See all"
+    },
+    {
+      "type": "text",
+      "id": "see_all_anchor",
+      "label": "t:settings.royale_reviews_strip_anchor",
+      "default": "#all-reviews",
+      "info": "t:info.royale_reviews_strip_anchor"
+    },
+    {
+      "type": "range",
+      "id": "max_reviews",
+      "label": "t:settings.royale_reviews_strip_max",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-scroll reviews",
+      "info": "Pauses on hover/touch and is disabled for visitors who prefer reduced motion.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Auto-scroll speed",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reassurance",
+      "label": "t:settings.royale_reviews_strip_reassure",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:settings.background_color",
+      "default": "#FAF7F0"
+    },
+    {
+      "type": "range",
+      "id": "padding_desktop",
+      "label": "t:settings.royale_reviews_strip_pad_desktop",
+      "min": 12,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_mobile",
+      "label": "t:settings.royale_reviews_strip_pad_mobile",
+      "min": 10,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_homepage_reviews_strip"
+    }
+  ]
+}
+{% endschema %}

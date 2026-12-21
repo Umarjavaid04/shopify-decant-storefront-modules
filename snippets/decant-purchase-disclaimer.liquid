@@ -1,0 +1,25 @@
+{%- doc -%}
+  Short disclaimer under Add to Cart for decant products only.
+  Skips bundles and non-decant products.
+
+  @param {product} product - Product to evaluate
+
+  @example
+  {% render 'decant-purchase-disclaimer', product: product %}
+{%- enddoc -%}
+
+{% liquid
+  capture applicable_flag
+    render 'royale-decant-applicable', product: product
+  endcapture
+  assign show_disclaimer = false
+  if applicable_flag == '1'
+    assign show_disclaimer = true
+  endif
+%}
+
+{% if show_disclaimer %}
+  <p class="royale-pdp__disclaimer">
+    Selected decant size only. Full bottle shown for reference.
+  </p>
+{% endif %}

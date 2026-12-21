@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.shopify/
+.cache/
+*.sqlite
+*.db
+.admin-token
+shopify.app.toml

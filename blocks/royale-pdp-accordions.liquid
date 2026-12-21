@@ -1,0 +1,180 @@
+{%- doc -%}
+  Product details and Shipping & returns accordions for the purchase column.
+  Hides the product-details row when the description is empty.
+  Links to live shop policies only when those destinations exist.
+
+  @example
+  {% content_for 'block', type: 'royale-pdp-accordions', id: 'purchase-accordions' %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product | default: product
+  assign description = product.description
+  assign show_details = false
+  if description != blank
+    assign show_details = true
+  endif
+
+  assign shipping_policy = blank
+  assign refund_policy = blank
+  if shop.shipping_policy != blank and shop.shipping_policy.url != blank
+    assign shipping_policy = shop.shipping_policy
+  endif
+  if shop.refund_policy != blank and shop.refund_policy.url != blank
+    assign refund_policy = shop.refund_policy
+  endif
+
+  assign shipping_summary = block.settings.shipping_summary
+  assign show_shipping = false
+  if shipping_summary != blank or shipping_policy != blank or refund_policy != blank
+    assign show_shipping = true
+  endif
+
+  assign show_free_shipping_note = false
+  if block.settings.show_free_shipping_note
+    assign bar_enabled = true
+    if settings.enable_free_shipping_bar == false
+      assign bar_enabled = false
+    endif
+    if bar_enabled
+      assign threshold_major = settings.free_shipping_threshold_amount | default: 49
+      if threshold_major == blank
+        assign threshold_major = 49
+      endif
+      if threshold_major > 0
+        assign show_free_shipping_note = true
+        assign threshold_cents = threshold_major | times: 100
+        assign threshold_money = threshold_cents | money_without_trailing_zeros
+      endif
+    endif
+  endif
+
+  assign show_block = false
+  if show_details or show_shipping
+    assign show_block = true
+  endif
+%}
+
+{% if show_block %}
+  <div
+    class="royale-pdp-accordions accordion accordion--caret accordion--dividers"
+    {{ block.shopify_attributes }}
+  >
+    {% if show_details %}
+      {% capture details_children %}
+        <details class="details" data-testid="accordion-details" open>
+          <summary class="details__header">
+            {{ block.settings.details_heading | escape }}
+            <span class="svg-wrapper icon-caret icon-animated" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+            <span class="svg-wrapper icon-plus" aria-hidden="true">
+              {{- 'icon-plus.svg' | inline_asset_content -}}
+            </span>
+          </summary>
+          <div class="details-content royale-pdp-accordions__content rte">
+            {{ description }}
+          </div>
+        </details>
+      {% endcapture %}
+      {% render 'accordion-custom-component',
+        children: details_children,
+        open_by_default_on_desktop: true,
+        open_by_default_on_mobile: true
+      %}
+    {% endif %}
+
+    {% if show_shipping %}
+      {% capture shipping_children %}
+        <details class="details" data-testid="accordion-details">
+          <summary class="details__header">
+            {{ block.settings.shipping_heading | escape }}
+            <span class="svg-wrapper icon-caret icon-animated" aria-hidden="true">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+            <span class="svg-wrapper icon-plus" aria-hidden="true">
+              {{- 'icon-plus.svg' | inline_asset_content -}}
+            </span>
+          </summary>
+          <div class="details-content royale-pdp-accordions__content">
+            {% if shipping_summary != blank %}
+              <div class="royale-pdp-accordions__summary rte">
+                {{ shipping_summary }}
+              </div>
+            {% endif %}
+
+            {% if show_free_shipping_note %}
+              <p class="royale-pdp-accordions__note">
+                Eligible orders over {{ threshold_money }} may qualify for free shipping.
+              </p>
+            {% endif %}
+
+            {% if shipping_policy != blank or refund_policy != blank %}
+              <ul class="royale-pdp-accordions__links list-unstyled">
+                {% if shipping_policy != blank %}
+                  <li>
+                    <a href="{{ shipping_policy.url }}">
+                      {{- shipping_policy.title | default: 'Shipping policy' | escape -}}
+                    </a>
+                  </li>
+                {% endif %}
+                {% if refund_policy != blank %}
+                  <li>
+                    <a href="{{ refund_policy.url }}">
+                      {{- refund_policy.title | default: 'Refund policy' | escape -}}
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            {% endif %}
+          </div>
+        </details>
+      {% endcapture %}
+      {% render 'accordion-custom-component', children: shipping_children %}
+    {% endif %}
+  </div>
+
+  {% render 'accordion-styles' %}
+{% else %}
+  <div {{ block.shopify_attributes }} hidden></div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:names.royale_pdp_accordions",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "details_heading",
+      "label": "t:settings.royale_pdp_details_heading",
+      "default": "Product details"
+    },
+    {
+      "type": "text",
+      "id": "shipping_heading",
+      "label": "t:settings.royale_pdp_shipping_heading",
+      "default": "Shipping & returns"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_summary",
+      "label": "t:settings.royale_pdp_shipping_summary",
+      "default": "<p>Shipping options and rates are calculated at checkout. Fragrance decants and samples are final sale. Full-size sealed bottles may be eligible for return under our refund policy.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_free_shipping_note",
+      "label": "t:settings.royale_pdp_show_free_shipping_note",
+      "default": true,
+      "info": "t:info.royale_pdp_show_free_shipping_note"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_pdp_accordions",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

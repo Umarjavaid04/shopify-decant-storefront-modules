@@ -1,0 +1,227 @@
+{%- doc -%}
+  Compact cart recommendation row: thumbnail, title, price + size pill, Add button.
+
+  @param {product} product - Product to render
+  @param {string} [id_prefix] - Prefix for unique form/control ids
+{%- enddoc -%}
+
+{% liquid
+  assign selected_variant = product.selected_or_first_available_variant
+  if selected_variant == blank
+    assign selected_variant = product.variants.first
+  endif
+
+  assign size_option = nil
+  assign size_option_position = nil
+  for option in product.options_with_values
+    assign opt_name = option.name | downcase
+    if opt_name contains 'size' or opt_name contains 'volume' or opt_name contains 'amount' or opt_name contains 'ml'
+      assign size_option = option
+      assign size_option_position = option.position
+      break
+    endif
+  endfor
+
+  if size_option == blank and product.options_with_values.size == 1
+    assign size_option = product.options_with_values.first
+    assign size_option_position = size_option.position
+  endif
+
+  assign unresolved_extra_options = false
+  if product.options_with_values.size > 1
+    if size_option == blank
+      assign unresolved_extra_options = true
+    else
+      for option in product.options_with_values
+        if option.position != size_option_position and option.values.size > 1
+          assign unresolved_extra_options = true
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  assign show_size_select = false
+  if size_option != blank and unresolved_extra_options == false and product.variants.size > 1
+    assign show_size_select = true
+  endif
+
+  assign has_purchasable = false
+  assign min_available_price = blank
+  for variant in product.variants
+    if variant.available
+      assign has_purchasable = true
+      if min_available_price == blank or variant.price < min_available_price
+        assign min_available_price = variant.price
+      endif
+    endif
+  endfor
+
+  unless selected_variant.available
+    for variant in product.variants
+      if variant.available
+        assign selected_variant = variant
+        break
+      endif
+    endfor
+  endunless
+
+  capture card_title_raw
+    render 'royale-product-card-title', product: product
+  endcapture
+  assign card_title = card_title_raw | strip
+  if card_title == blank
+    assign card_title = product.title
+  endif
+
+  assign control_id = id_prefix | default: 'cart-rec' | append: '-' | append: product.id
+%}
+
+{% if has_purchasable and selected_variant != blank and product.type != 'Free Gift' %}
+  <article
+    class="cart-rec__item"
+    data-cart-rec-item
+    data-product-id="{{ product.id }}"
+    {% if min_available_price != blank %}
+      data-min-available-price="{{ min_available_price }}"
+      data-min-available-price-formatted="{{ min_available_price | money | escape }}"
+    {% endif %}
+    role="listitem"
+  >
+    <a
+      class="cart-rec__media"
+      href="{{ product.url }}"
+      tabindex="-1"
+      aria-hidden="true"
+      draggable="false"
+    >
+      {%- if product.featured_media -%}
+        {{
+          product.featured_media
+          | image_url: width: 160
+          | image_tag:
+            loading: 'lazy',
+            widths: '80, 120, 160',
+            sizes: '56px',
+            class: 'cart-rec__image',
+            alt: '',
+            draggable: 'false'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'cart-rec__image cart-rec__image--placeholder' }}
+      {%- endif -%}
+    </a>
+
+    <div class="cart-rec__body">
+      {%- if product.vendor != blank -%}
+        <p class="cart-rec__vendor">{{ product.vendor | escape }}</p>
+      {%- endif -%}
+
+      <a class="cart-rec__title" href="{{ product.url }}" draggable="false">{{ card_title | escape }}</a>
+
+      <div class="cart-rec__meta">
+        <p class="cart-rec__price" data-cart-rec-price>{{ selected_variant.price | money }}</p>
+
+        {%- if unresolved_extra_options == false -%}
+          {%- if show_size_select -%}
+            <div class="cart-rec__size-field">
+              <label class="visually-hidden" for="{{ control_id }}-size">
+                {{ size_option.name | escape }} for {{ card_title | escape }}
+              </label>
+              <select
+                id="{{ control_id }}-size"
+                class="cart-rec__size"
+                data-cart-rec-size
+                data-size-option-position="{{ size_option_position }}"
+              >
+                {%- for value in size_option.values -%}
+                  {%- liquid
+                    assign matching_variant = nil
+                    for variant in product.variants
+                      case size_option_position
+                        when 1
+                          assign option_value = variant.option1
+                        when 2
+                          assign option_value = variant.option2
+                        when 3
+                          assign option_value = variant.option3
+                        else
+                          assign option_value = blank
+                      endcase
+                      if option_value == value
+                        assign matching_variant = variant
+                        break
+                      endif
+                    endfor
+                  -%}
+                  {%- if matching_variant -%}
+                    <option
+                      value="{{ matching_variant.id }}"
+                      data-available="{{ matching_variant.available }}"
+                      data-price="{{ matching_variant.price | money | escape }}"
+                      {% if matching_variant.id == selected_variant.id %}
+                        selected
+                      {% endif %}
+                      {% unless matching_variant.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                      {{ value }}
+                      {%- unless matching_variant.available %} — {{ 'products.product.sold_out' | t }}{%- endunless -%}
+                    </option>
+                  {%- endif -%}
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- elsif selected_variant.title != blank and product.has_only_default_variant == false -%}
+            <span class="cart-rec__size-static">{{ selected_variant.title | escape }}</span>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="cart-rec__actions">
+      {%- if unresolved_extra_options -%}
+        <a class="cart-rec__choose" href="{{ product.url }}">Options</a>
+      {%- else -%}
+        {%- comment -%}
+          Add is type=button so a missed JS intercept cannot native-POST /cart/add.
+        {%- endcomment -%}
+        <form
+          class="cart-rec__form"
+          action="{{ routes.cart_add_url }}"
+          method="post"
+          data-cart-rec-form
+          id="{{ control_id }}-form"
+          novalidate
+        >
+          <input
+            type="hidden"
+            name="id"
+            value="{{ selected_variant.id }}"
+            data-cart-rec-variant-input
+          >
+          <input type="hidden" name="quantity" value="1">
+          <button
+            type="button"
+            class="cart-rec__add"
+            data-cart-rec-atc
+            aria-label="Add {{ card_title | escape }} to cart"
+            {% unless selected_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            <span class="cart-rec__add-icon" aria-hidden="true"></span>
+            <span data-cart-rec-atc-text>
+              {%- if selected_variant.available -%}Add{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+            </span>
+          </button>
+        </form>
+      {%- endif -%}
+    </div>
+
+    {%- unless unresolved_extra_options -%}
+      <p class="cart-rec__error" data-cart-rec-error hidden role="status" aria-live="polite"></p>
+    {%- endunless -%}
+  </article>
+{% endif %}

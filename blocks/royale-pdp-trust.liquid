@@ -1,0 +1,238 @@
+{%- doc -%}
+  Shop-with-confidence trust panel for the product purchase column.
+  Renders compact gold-icon pills (shared with collection trust strip).
+  Decant-specific claims stay hidden for unsuitable products.
+
+  @example
+  {% content_for 'block', type: 'royale-pdp-trust', id: 'trust' %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product | default: product
+  assign show_panel = false
+
+  capture applicable_flag
+    render 'royale-decant-applicable', product: product
+  endcapture
+  assign applicable_flag = applicable_flag | strip
+  assign is_applicable_decant = false
+  if applicable_flag == '1'
+    assign is_applicable_decant = true
+  endif
+
+  case block.settings.visibility
+    when 'always'
+      assign show_panel = true
+    when 'decants_only'
+      if is_applicable_decant
+        assign show_panel = true
+      endif
+    else
+      assign show_panel = false
+  endcase
+
+  if is_applicable_decant
+    assign row_1_body = block.settings.row_1_body_decant
+  else
+    assign row_1_body = block.settings.row_1_body_general
+  endif
+
+  assign show_row_1 = false
+  if block.settings.row_1_title != blank and row_1_body != blank
+    assign show_row_1 = true
+  endif
+
+  # Hand-decanted claim is decant-specific — hide on unsuitable products.
+  assign show_row_2 = false
+  if is_applicable_decant and block.settings.row_2_title != blank and block.settings.row_2_body != blank
+    assign show_row_2 = true
+  endif
+
+  assign show_row_3 = false
+  if block.settings.row_3_title != blank and block.settings.row_3_body != blank
+    assign show_row_3 = true
+  endif
+
+  assign show_promise_link = false
+  if show_panel and block.settings.show_promise_link and block.settings.promise_link_label != blank
+    assign show_promise_link = true
+  endif
+
+  assign has_pills = false
+  if show_row_1 or show_row_2 or show_row_3
+    assign has_pills = true
+  endif
+%}
+
+{% if show_panel and has_pills %}
+  <aside
+    class="royale-pdp-trust"
+    {% if block.settings.heading != blank %}
+      aria-labelledby="royale-pdp-trust-heading-{{ block.id }}"
+    {% else %}
+      aria-label="Shop with confidence"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {% if block.settings.heading != blank %}
+      <h2
+        id="royale-pdp-trust-heading-{{ block.id }}"
+        class="royale-pdp-trust__heading"
+      >
+        {{ block.settings.heading | escape }}
+      </h2>
+    {% endif %}
+
+    {%- capture pdp_trust_pills -%}
+      {%- if show_row_1 -%}
+        {% render 'royale-trust-pill', icon: 'authenticity', label: block.settings.row_1_title %}
+      {%- endif -%}
+      {%- if show_row_2 -%}
+        {% render 'royale-trust-pill', icon: 'atomizer', label: block.settings.row_2_title %}
+      {%- endif -%}
+      {%- if show_row_3 -%}
+        {% render 'royale-trust-pill', icon: 'parcel', label: block.settings.row_3_title %}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {% render 'royale-trust-pills',
+      children: pdp_trust_pills,
+      modifier: 'pdp',
+      aria_label: block.settings.heading
+    %}
+
+    {% if show_promise_link %}
+      <p class="royale-pdp-trust__promise">
+        <a
+          class="royale-pdp-trust__promise-link"
+          href="#royale-pdp-promise"
+        >
+          {{- block.settings.promise_link_label | escape -}}
+        </a>
+      </p>
+    {% endif %}
+  </aside>
+{% else %}
+  <div {{ block.shopify_attributes }} hidden></div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:names.royale_pdp_trust",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "visibility",
+      "label": "t:settings.royale_pdp_trust_visibility",
+      "options": [
+        {
+          "value": "decants_only",
+          "label": "t:options.royale_pdp_trust_decants_only"
+        },
+        {
+          "value": "always",
+          "label": "t:options.royale_pdp_trust_always"
+        },
+        {
+          "value": "never",
+          "label": "t:options.royale_pdp_trust_never"
+        }
+      ],
+      "default": "decants_only"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.royale_pdp_trust_eyebrow",
+      "default": "Shop with confidence",
+      "info": "Kept for saved theme data; compact pills no longer display the eyebrow."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.royale_pdp_trust_heading",
+      "default": "Shop with confidence"
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_trust_row_1"
+    },
+    {
+      "type": "text",
+      "id": "row_1_title",
+      "label": "t:settings.royale_pdp_trust_row_title",
+      "default": "Authentic fragrances"
+    },
+    {
+      "type": "textarea",
+      "id": "row_1_body_decant",
+      "label": "t:settings.royale_pdp_trust_row_1_decant",
+      "default": "Genuine fragrance, carefully decanted from the original retail bottle."
+    },
+    {
+      "type": "textarea",
+      "id": "row_1_body_general",
+      "label": "t:settings.royale_pdp_trust_row_1_general",
+      "default": "Authentic fragrances prepared to our quality standards.",
+      "info": "t:info.royale_pdp_trust_row_1_general"
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_trust_row_2"
+    },
+    {
+      "type": "text",
+      "id": "row_2_title",
+      "label": "t:settings.royale_pdp_trust_row_title",
+      "default": "Hand-decanted"
+    },
+    {
+      "type": "textarea",
+      "id": "row_2_body",
+      "label": "t:settings.royale_pdp_trust_row_body",
+      "default": "Each sample is carefully prepared and clearly labelled for the fragrance and size you select."
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_trust_row_3"
+    },
+    {
+      "type": "text",
+      "id": "row_3_title",
+      "label": "t:settings.royale_pdp_trust_row_title",
+      "default": "Securely packaged"
+    },
+    {
+      "type": "textarea",
+      "id": "row_3_body",
+      "label": "t:settings.royale_pdp_trust_row_body",
+      "default": "Orders are packed to protect glass vials and bottles in transit."
+    },
+    {
+      "type": "header",
+      "content": "t:content.royale_pdp_trust_promise_link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_promise_link",
+      "label": "t:settings.royale_pdp_show_promise_link",
+      "default": true,
+      "info": "t:info.royale_pdp_show_promise_link"
+    },
+    {
+      "type": "text",
+      "id": "promise_link_label",
+      "label": "t:settings.royale_pdp_promise_link_label",
+      "default": "Read our promise",
+      "visible_if": "{{ block.settings.show_promise_link }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.royale_pdp_trust",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

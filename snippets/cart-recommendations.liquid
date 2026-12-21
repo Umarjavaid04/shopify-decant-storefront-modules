@@ -1,0 +1,608 @@
+{%- doc -%}
+  Compact cart recommendations after cart items (before totals/checkout).
+  Uses Shopify related recommendations for the first cart product when available,
+  with an editable fallback collection from theme settings.
+
+  @param {string} [context] - 'drawer' or 'page'
+{%- enddoc -%}
+
+{% liquid
+  assign show_recs = false
+  if settings.enable_cart_recommendations != false
+    if cart != blank and cart.item_count > 0
+      assign show_recs = true
+    endif
+  endif
+
+  assign context_class = context | default: 'drawer'
+  assign seed_product_id = blank
+  if cart.items.first != blank
+    assign seed_product_id = cart.items.first.product_id
+  endif
+
+  assign cart_product_ids = ''
+  for item in cart.items
+    assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+  endfor
+
+  assign limit = settings.cart_recommendations_limit | default: 6
+  if limit < 3
+    assign limit = 3
+  endif
+  if limit > 8
+    assign limit = 8
+  endif
+
+  assign heading = settings.cart_recommendations_heading | default: 'Add a little discovery'
+  assign fallback_collection = settings.cart_recommendations_fallback_collection
+  assign view_all_url = settings.cart_recommendations_view_all_link | default: routes.all_products_collection_url
+  if view_all_url == blank
+    assign view_all_url = routes.all_products_collection_url | default: '/collections/all'
+  endif
+  assign support_starting_template = 'content.cart_discovery_starting_at' | t: price: '__PRICE__'
+  assign support_fallback = 'content.cart_discovery_fallback' | t
+  assign swipe_label = 'content.cart_discovery_swipe' | t
+  assign scroll_label = 'content.cart_discovery_scroll' | t
+%}
+
+{% if show_recs %}
+  <script
+    src="{{ 'cart-recommendations.js' | asset_url }}"
+    type="module"
+    fetchpriority="low"
+  ></script>
+
+  <cart-recommendations
+    class="cart-rec cart-rec--{{ context_class }}"
+    data-cart-recommendations
+    data-context="{{ context_class }}"
+    data-product-id="{{ seed_product_id }}"
+    data-section-id="cart-recommendations"
+    data-limit="{{ limit }}"
+    data-cart-product-ids="{{ cart_product_ids | escape }}"
+    data-url="{{ routes.product_recommendations_url }}"
+    data-support-starting-at="{{ support_starting_template | escape }}"
+    data-support-fallback="{{ support_fallback | escape }}"
+    data-swipe-label="{{ swipe_label | escape }}"
+    data-scroll-label="{{ scroll_label | escape }}"
+    data-hydration-key="cart-recommendations-{{ context_class }}"
+    data-skip-subtree-update
+  >
+    {% liquid
+      assign rendered_count = 0
+      assign id_prefix = 'cart-rec-' | append: context_class
+      assign min_price_cents = blank
+    %}
+
+    {%- comment -%}
+      Immediate fallback from merchant collection while related recommendations load.
+    {%- endcomment -%}
+    {%- capture fallback_items -%}
+      {%- if fallback_collection != blank -%}
+        {%- assign seen_product_ids = '' -%}
+        {%- for product in fallback_collection.products -%}
+          {%- liquid
+            assign in_cart = false
+            for item in cart.items
+              if item.product_id == product.id
+                assign in_cart = true
+                break
+              endif
+            endfor
+            assign already_seen = false
+            assign seen_token = product.id | append: ','
+            if seen_product_ids contains seen_token
+              assign already_seen = true
+            endif
+
+            assign product_min = blank
+            if in_cart == false and already_seen == false
+              for variant in product.variants
+                if variant.available
+                  if product_min == blank or variant.price < product_min
+                    assign product_min = variant.price
+                  endif
+                endif
+              endfor
+            endif
+          -%}
+          {%- if in_cart == false and already_seen == false and product_min != blank and rendered_count < limit -%}
+            {% render 'cart-rec-product', product: product, id_prefix: id_prefix %}
+            {%- if min_price_cents == blank or product_min < min_price_cents -%}
+              {%- assign min_price_cents = product_min -%}
+            {%- endif -%}
+            {%- assign rendered_count = rendered_count | plus: 1 -%}
+            {%- assign seen_product_ids = seen_product_ids | append: seen_token -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if rendered_count > 0 -%}
+        {% render 'cart-rec-view-all', url: view_all_url %}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- liquid
+      if min_price_cents != blank
+        assign min_price_money = min_price_cents | money
+        assign support = 'content.cart_discovery_starting_at' | t: price: min_price_money
+      else
+        assign support = support_fallback
+      endif
+    -%}
+
+    {%- if fallback_items != blank -%}
+      <div class="cart-rec__inner" data-cart-rec-inner>
+        <header class="cart-rec__header">
+          <h3 class="cart-rec__heading">{{ heading | escape }}</h3>
+          <p class="cart-rec__support" data-cart-rec-support>{{ support | escape }}</p>
+          <p class="cart-rec__swipe" data-cart-rec-swipe hidden>
+            <span data-cart-rec-swipe-text>{{ swipe_label | escape }}</span>
+            <span class="cart-rec__swipe-arrow" aria-hidden="true">→</span>
+          </p>
+        </header>
+        <div class="cart-rec__list" data-cart-rec-list tabindex="0" role="list" aria-label="{{ heading | escape }}">
+          {{ fallback_items }}
+        </div>
+      </div>
+    {%- else -%}
+      <div class="cart-rec__inner cart-rec__inner--loading" data-cart-rec-inner hidden>
+        <header class="cart-rec__header">
+          <h3 class="cart-rec__heading">{{ heading | escape }}</h3>
+          <p class="cart-rec__support" data-cart-rec-support>{{ support_fallback | escape }}</p>
+          <p class="cart-rec__swipe" data-cart-rec-swipe hidden>
+            <span data-cart-rec-swipe-text>{{ swipe_label | escape }}</span>
+            <span class="cart-rec__swipe-arrow" aria-hidden="true">→</span>
+          </p>
+        </header>
+        <div class="cart-rec__list" data-cart-rec-list tabindex="0" role="list" aria-label="{{ heading | escape }}"></div>
+      </div>
+    {%- endif -%}
+  </cart-recommendations>
+{% endif %}
+
+{% stylesheet %}
+  /*
+    Cart discovery: compact vertical rows (no horizontal scroller).
+    Items are position:relative so visually-hidden labels can never widen the drawer.
+  */
+  .cart-rec {
+    --cart-rec-border: #e4d9cb;
+    --cart-rec-burgundy: #681c28;
+    --cart-rec-gold: #be9b62;
+    --cart-rec-text: #25211f;
+    --cart-rec-muted: #6b6560;
+    --cart-rec-surface: #ffffff;
+    --cart-rec-ivory: #faf7f0;
+    --cart-rec-media: #f5efe6;
+
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+
+  .cart-rec--drawer {
+    margin-inline: var(--cart-drawer-padding, var(--padding-lg, 1rem));
+  }
+
+  .cart-rec--page {
+    margin-block: 1rem 0.35rem;
+  }
+
+  .cart-rec[hidden],
+  .cart-rec:not(:has([data-cart-rec-item])) {
+    display: none;
+  }
+
+  .cart-rec__inner {
+    position: relative;
+    box-sizing: border-box;
+    padding: 0.9rem 0.9rem 0.55rem;
+    background: var(--cart-rec-surface);
+    border: 1px solid var(--cart-rec-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .cart-rec__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 0.75rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .cart-rec__heading {
+    margin: 0;
+    color: var(--cart-rec-text);
+    font-family: var(--font-heading--family, var(--font-body--family, sans-serif));
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .cart-rec__support {
+    margin: 0;
+    color: var(--cart-rec-muted);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .cart-rec__swipe,
+  .cart-rec__swipe[hidden] {
+    display: none !important;
+  }
+
+  .cart-rec__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .cart-rec__list:focus-visible {
+    outline: 2px solid var(--cart-rec-burgundy);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Show 4 picks max; the rest stay in the DOM as refill candidates. */
+  .cart-rec__list > [data-cart-rec-item]:nth-child(n + 5) {
+    display: none;
+  }
+
+  .cart-rec__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem 0;
+    border-top: 1px solid #f0e9df;
+    transform-origin: center top;
+  }
+
+  .cart-rec__list > [data-cart-rec-item]:first-child {
+    border-top: 0;
+  }
+
+  .cart-rec__media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    background: var(--cart-rec-media);
+    border: 1px solid #efe7db;
+    border-radius: 10px;
+  }
+
+  .cart-rec__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .cart-rec__image--placeholder {
+    opacity: 0.45;
+  }
+
+  .cart-rec__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .cart-rec__vendor {
+    margin: 0;
+    overflow: hidden;
+    color: var(--cart-rec-gold);
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .cart-rec__title {
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    color: var(--cart-rec-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cart-rec__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    margin-top: 0.2rem;
+  }
+
+  .cart-rec__price {
+    margin: 0;
+    color: var(--cart-rec-burgundy);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .cart-rec__size-field {
+    position: relative;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .cart-rec__size,
+  .cart-rec__size-static {
+    max-width: 5.5rem;
+    height: 1.5rem;
+    padding: 0 1.3rem 0 0.5rem;
+    border: 1px solid var(--cart-rec-border);
+    border-radius: 999px;
+    background-color: var(--cart-rec-ivory);
+    color: var(--cart-rec-text);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .cart-rec__size {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23681c28' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.45rem center;
+    background-size: 0.55rem;
+    cursor: pointer;
+  }
+
+  .cart-rec__size-static {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.5rem;
+  }
+
+  .cart-rec__actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .cart-rec__form {
+    display: contents;
+  }
+
+  .cart-rec__add,
+  .cart-rec__choose {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 4.5rem;
+    height: 2.25rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .cart-rec__add {
+    border: 0;
+    background: var(--cart-rec-burgundy);
+    color: #fff;
+    box-shadow: 0 4px 10px rgb(104 28 40 / 0.2);
+  }
+
+  .cart-rec__add:active {
+    transform: scale(0.95);
+  }
+
+  .cart-rec__add-icon {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 1.5v9M1.5 6h9'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 1.5v9M1.5 6h9'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .cart-rec__add:disabled {
+    cursor: default;
+  }
+
+  .cart-rec__add:disabled:not(.is-loading):not(.is-added) {
+    background: #d9cfc3;
+    box-shadow: none;
+  }
+
+  .cart-rec__add.is-loading .cart-rec__add-icon,
+  .cart-rec__add.is-added .cart-rec__add-icon {
+    display: none;
+  }
+
+  .cart-rec__add.is-loading [data-cart-rec-atc-text] {
+    visibility: hidden;
+  }
+
+  .cart-rec__add.is-loading::after {
+    content: '';
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgb(255 255 255 / 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: cart-rec-spin 0.7s linear infinite;
+  }
+
+  .cart-rec__add.is-added {
+    background: #2f6b3c;
+    box-shadow: 0 4px 10px rgb(47 107 60 / 0.25);
+  }
+
+  @keyframes cart-rec-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .cart-rec__choose {
+    border: 1.5px solid var(--cart-rec-burgundy);
+    background: #fff;
+    color: var(--cart-rec-burgundy);
+    text-decoration: none;
+  }
+
+  .cart-rec__error {
+    grid-column: 2 / -1;
+    margin: 0.35rem 0 0;
+    color: var(--cart-rec-burgundy);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+  }
+
+  .cart-rec__error[hidden] {
+    display: none;
+  }
+
+  .cart-rec__item.is-leaving {
+    pointer-events: none;
+  }
+
+  /* View-all: a quiet link row under the picks. */
+  .cart-rec__item--view-all {
+    display: block;
+    padding: 0.55rem 0 0.3rem;
+    border-top: 1px solid #f0e9df;
+  }
+
+  .cart-rec__view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.35rem;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .cart-rec__view-all:focus-visible {
+    outline: 2px solid var(--cart-rec-burgundy);
+    outline-offset: 2px;
+  }
+
+  .cart-rec__view-all-heading {
+    color: var(--cart-rec-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .cart-rec__view-all-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--cart-rec-burgundy);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cart-rec__view-all-arrow {
+    font-size: 0.85rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  /* Fly-to-cart ghost + badge pop */
+  .cart-rec-ghost {
+    position: fixed;
+    z-index: 2147483000;
+    pointer-events: none;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(37 33 31 / 0.25);
+    overflow: hidden;
+    will-change: transform, opacity;
+  }
+
+  .cart-rec-ghost img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cart-rec-burst {
+    position: fixed;
+    z-index: 2147483001;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -1.25rem 0 0 -1.25rem;
+    border: 2px solid #be9b62;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .cart-rec-pop {
+    animation: cart-rec-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  @keyframes cart-rec-pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.45);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cart-rec__add.is-loading::after {
+      animation-duration: 1.6s;
+    }
+
+    .cart-rec-pop {
+      animation: none;
+    }
+  }
+{% endstylesheet %}

@@ -1,0 +1,1106 @@
+/* ==========================================================================
+   ROYALE DECANTS - LUXURY BRAND DESIGN SYSTEM & ANIMATIONS
+   Client Palette:
+     - Burgundy: #681C25 (Deep wine accent, primary buttons, badges, highlights)
+     - Ivory:    #FAF7F0 (Luxurious warm canvas, card surfaces, clean contrast)
+     - Gold:     #C6A15B (Warm metallic gold, rating stars, icons, fine borders)
+     - Charcoal: #1A1C1D (High-contrast, crisp readable typography & headings)
+     - Taupe:    #D9CFC0 (Warm neutral divider lines, borders, subtle surfaces)
+   Typography:
+     - Headings: Playfair Display (Prestigious European High-Perfumery Serif)
+     - Body:     Plus Jakarta Sans (Ultra-readable, elegant, modern sans-serif)
+   ========================================================================== */
+
+:root {
+  /* Brand Palette */
+  --royale-burgundy: #681C25;
+  --royale-burgundy-dark: #4D131A;
+  --royale-burgundy-light: #7E242F;
+  --royale-ivory: #FAF7F0;
+  --royale-ivory-warm: #F4EFE6;
+  --royale-gold: #C6A15B;
+  --royale-gold-light: #DFC285;
+  --royale-gold-dark: #A5803B;
+  --royale-charcoal: #1A1C1D;
+  --royale-charcoal-muted: #424647;
+  --royale-taupe: #D9CFC0;
+  --royale-taupe-light: #EDE6D8;
+  --royale-taupe-border: #D9CFC0;
+
+  /* Typography Stack */
+  --font-heading--family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body--family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --FONT-STACK-HEADING: var(--font-heading--family);
+  --FONT-STACK-BODY: var(--font-body--family);
+
+  /* Container & Spacing Standardization */
+  --royale-container-max: 1300px;
+  --royale-container-pad-desktop: 40px;
+  --royale-container-pad-mobile: 20px;
+  --royale-section-padding-desktop: 55px;
+  --royale-section-padding-mobile: 32px;
+  --royale-gap-desktop: 20px;
+  --royale-gap-mobile: 12px;
+  --royale-product-image-inset: 12px;
+}
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY ENFORCEMENT (Serif Headings & Readable Body)
+   ========================================================================== */
+
+/* All headings across all sections strictly use Serif font */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.slide__heading,
+.fragrance-cards__heading,
+.fragrance-cards__title,
+.tabbed-products__heading,
+.tabbed-products__heading *,
+.tabbed-products__top h2,
+.scent-finder__heading,
+.promo-discovery__heading,
+.promo-discovery__title,
+.promo-discovery__title *,
+.decants-work__heading,
+.decants-work__step-title,
+.brand-logos__heading,
+.auth-benefits__heading,
+.auth-benefits__title,
+.testimonials__heading,
+.testimonials__quote,
+.fragrance-journal__heading,
+.fragrance-journal__card-title,
+.email-signup__heading,
+.header-actions-link {
+  font-family: var(--font-heading--family) !important;
+  letter-spacing: -0.012em;
+}
+
+/* Custom Banner Hero Heading - Refined luxury weight, not overly bold */
+.slide__heading,
+.slide__heading.main-heading,
+.slide__heading h1,
+.slide__heading p,
+.slide__heading span {
+  font-family: var(--font-heading--family) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Body & UI text for maximum readability */
+body, p, input, button, select, textarea,
+.slide__text, .subheading-text,
+.fragrance-cards__button,
+.tabbed-products__tab,
+.tabbed-products__view-all,
+.tabbed-products__vendor,
+.tabbed-products__type,
+.tabbed-products__price,
+.tabbed-products__variant-btn,
+.tabbed-products__quick-add,
+.scent-finder__label,
+.promo-discovery__description,
+.promo-discovery__btn,
+.decants-work__step-text,
+.auth-benefits__description,
+.testimonials__text,
+.testimonials__name,
+.testimonials__verified,
+.fragrance-journal__body,
+.fragrance-journal__read-more {
+  font-family: var(--font-body--family) !important;
+}
+
+/* ==========================================================================
+   GLOBAL SECTION SPACING & CONTAINER CONSISTENCY
+   ========================================================================== */
+
+.fragrance-cards-section,
+.tabbed-products,
+.scent-finder,
+.scent-finder-section,
+.promo-discovery,
+.decants-work,
+.brand-logos,
+.auth-benefits,
+.testimonials,
+.customer-testimonials,
+.fragrance-journal {
+  box-sizing: border-box;
+}
+
+.fragrance-cards__container,
+.tabbed-products__container,
+.scent-finder__inner,
+.promo-discovery__container,
+.decants-work__inner,
+.brand-logos__inner,
+.auth-benefits__inner,
+.testimonials__inner,
+.customer-testimonials__inner,
+.fragrance-journal__inner {
+  width: calc(100% - var(--royale-container-pad-desktop)) !important;
+  max-width: var(--royale-container-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+@media screen and (max-width: 749px) {
+  .fragrance-cards__container,
+  .tabbed-products__container,
+  .scent-finder__inner,
+  .promo-discovery__container,
+  .decants-work__inner,
+  .brand-logos__inner,
+  .auth-benefits__inner,
+  .testimonials__inner,
+  .customer-testimonials__inner,
+  .fragrance-journal__inner {
+    width: calc(100% - var(--royale-container-pad-mobile)) !important;
+  }
+}
+
+/* Homepage product rows: equal card height, square contain images, shared gaps */
+.tabbed-products__card {
+  height: 100%;
+  min-height: 0;
+}
+
+.tabbed-products__media.desktop-ratio-square,
+.tabbed-products__media.mobile-ratio-square,
+.tabbed-products__media {
+  aspect-ratio: 1 / 1 !important;
+}
+
+.tabbed-products__media .tabbed-products__image,
+.tabbed-products__media .tabbed-products__placeholder {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+.tabbed-products__image-link {
+  inset: var(--royale-product-image-inset) !important;
+}
+
+.tabbed-products__content {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+
+.tabbed-products__form {
+  margin-top: auto !important;
+}
+
+.tabbed-products__title {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media screen and (min-width: 990px) {
+  .tabbed-products__track {
+    gap: var(--royale-gap-desktop) !important;
+  }
+}
+
+@media screen and (max-width: 989px) {
+  .tabbed-products__track {
+    gap: var(--royale-gap-mobile) !important;
+  }
+}
+
+/* Category explore cards: equal tiles, square media, labels outside */
+.fragrance-cards__grid {
+  align-items: stretch;
+}
+
+.fragrance-cards__item,
+.fragrance-cards__card {
+  height: 100%;
+}
+
+.fragrance-cards__card.card-shape-desktop-square,
+.fragrance-cards__card.card-shape-desktop-portrait,
+.fragrance-cards__card.card-shape-desktop-landscape,
+.fragrance-cards__card.card-shape-mobile-square,
+.fragrance-cards__card.card-shape-mobile-portrait,
+.fragrance-cards__card.card-shape-mobile-landscape {
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+}
+
+.fragrance-cards__image {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+.fragrance-cards__below-title-wrap {
+  margin-top: 12px;
+}
+
+/* Top category icon nav: keep tiles readable and scrollable on small screens */
+.scent-finder__desktop-grid {
+  justify-content: center;
+}
+
+.scent-finder__mobile-slider,
+.scent-finder__track-container,
+.scent-finder__track {
+  -webkit-overflow-scrolling: touch;
+}
+
+.scent-finder__badge-label,
+.scent-finder__label {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+}
+
+/* Prevent accidental full-section fixed heights on homepage modules */
+.fragrance-cards-section,
+.tabbed-products,
+.scent-finder-section,
+.customer-testimonials,
+.fragrance-journal,
+.brand-logos {
+  min-height: 0;
+  height: auto;
+}
+
+/* How Decants Work: keep media proportional inside shared width */
+.decants-work__inner {
+  width: calc(100% - var(--royale-container-pad-desktop)) !important;
+  max-width: var(--royale-container-max) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.decants-work__image {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+@media screen and (max-width: 749px) {
+  .decants-work__inner {
+    width: calc(100% - var(--royale-container-pad-mobile)) !important;
+  }
+}
+
+/* Popular Brands / Reviews / Journal: shared edge alignment */
+.brand-logos__inner,
+.customer-testimonials__inner,
+.fragrance-journal__inner {
+  box-sizing: border-box;
+}
+
+/* Newsletter: full-bleed background, centred content */
+#shopify-section-section_wtG9AR .section > * {
+  max-width: var(--royale-container-max);
+  margin-left: auto;
+  margin-right: auto;
+  width: calc(100% - var(--royale-container-pad-desktop));
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-section-section_wtG9AR .section > * {
+    width: calc(100% - var(--royale-container-pad-mobile));
+  }
+}
+
+/* Footer content alignment to shared container */
+.footer-content,
+.footer-utilities {
+  max-width: var(--royale-container-max);
+  margin-left: auto;
+  margin-right: auto;
+  width: calc(100% - var(--royale-container-pad-desktop));
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 749px) {
+  .footer-content,
+  .footer-utilities {
+    width: calc(100% - var(--royale-container-pad-mobile));
+  }
+}
+
+/* Discovery Promo Banners - Seamless Background Integration */
+.promo-discovery-section,
+[id*="promo-discovery"],
+#shopify-section-promo_banners_KMERyi,
+[id*="promo_banners"] {
+  background-color: var(--royale-ivory) !important;
+  background: var(--royale-ivory) !important;
+}
+
+.promo-discovery__container {
+  background-color: transparent !important;
+}
+
+/* ==========================================================================
+   BUTTONS & ACCENTS LUXURY STYLING
+   ========================================================================== */
+
+/* Primary Burgundy Button Hover Shimmer */
+.tabbed-products__quick-add,
+.promo-discovery__btn,
+.slide__btn.btn--primary,
+.button-custom,
+.main-buttons__item:first-child .slide__btn {
+  background-color: var(--royale-burgundy) !important;
+  color: var(--royale-ivory) !important;
+  border-color: var(--royale-burgundy) !important;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 2px 8px rgba(104, 28, 37, 0.15);
+}
+
+.tabbed-products__quick-add:hover,
+.promo-discovery__btn:hover,
+.slide__btn.btn--primary:hover,
+.button-custom:hover,
+.main-buttons__item:first-child .slide__btn:hover {
+  background-color: var(--royale-burgundy-dark) !important;
+  border-color: var(--royale-gold) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(104, 28, 37, 0.28), 0 0 0 1px var(--royale-gold);
+}
+
+/* Secondary / Outline Button Hover */
+.slide__buttons .main-buttons__item:nth-child(2) .slide__btn,
+.tabbed-products__view-all {
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.slide__buttons .main-buttons__item:nth-child(2) .slide__btn:hover {
+  background-color: var(--royale-burgundy) !important;
+  color: var(--royale-ivory) !important;
+  border-color: var(--royale-burgundy) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(104, 28, 37, 0.2);
+}
+
+.tabbed-products__view-all:hover {
+  color: var(--royale-burgundy) !important;
+  transform: translateX(4px);
+}
+
+/* Subtle Shimmer Sheen on Main Buttons */
+.tabbed-products__quick-add::after,
+.promo-discovery__btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(198, 161, 91, 0.25),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: none;
+}
+
+.tabbed-products__quick-add:hover::after,
+.promo-discovery__btn:hover::after {
+  left: 150%;
+  transition: left 0.75s ease-in-out;
+}
+
+/* ==========================================================================
+   INTERACTIVE CARDS & HOVER MICRO-ANIMATIONS
+   ========================================================================== */
+
+/* Category Cards Hover Animation */
+.fragrance-cards__card {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.fragrance-cards__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(26, 28, 29, 0.12), 0 0 0 1px var(--royale-taupe);
+}
+
+.fragrance-cards__image {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.fragrance-cards__card:hover .fragrance-cards__image {
+  transform: scale(1.03);
+}
+
+/* Underline Animation on Category Card Buttons */
+.fragrance-cards__button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 3px;
+}
+
+.fragrance-cards__button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--royale-gold);
+  transition: width 0.35s ease, background-color 0.35s ease;
+}
+
+.fragrance-cards__card:hover .fragrance-cards__button::after {
+  height: 2px;
+  background-color: var(--royale-gold-light);
+}
+
+/* Scent Finder Circle Items Halo Animation */
+.scent-finder__circle {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.scent-finder__link:hover .scent-finder__circle {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 2px var(--royale-gold), 0 10px 24px rgba(26, 28, 29, 0.14) !important;
+}
+
+.scent-finder__link:hover .scent-finder__label {
+  color: var(--royale-burgundy) !important;
+}
+
+/* Product Cards in Best Sellers Collection */
+.tabbed-products__card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  background: var(--royale-ivory) !important;
+  border-color: var(--royale-taupe) !important;
+}
+
+.tabbed-products__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 28, 29, 0.08), 0 0 0 1px var(--royale-gold-light);
+}
+
+.tabbed-products__media .tabbed-products__image {
+  transition: opacity 0.35s ease !important;
+}
+
+.tabbed-products__card:hover .tabbed-products__image {
+  transform: none;
+}
+
+/* Tab Switching in Best Sellers */
+.tabbed-products__tab {
+  position: relative;
+  transition: color 0.3s ease !important;
+}
+
+.tabbed-products__tab.is-active {
+  color: var(--royale-burgundy) !important;
+}
+
+.tabbed-products__tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--royale-burgundy);
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabbed-products__tab.is-active::after {
+  width: 100%;
+}
+
+/* Wishlist Heart Animation */
+.tabbed-products__heart {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease !important;
+}
+
+.tabbed-products__heart:hover {
+  transform: scale(1.15);
+}
+
+.tabbed-products__heart[aria-pressed="true"] svg path {
+  fill: var(--royale-burgundy) !important;
+  stroke: var(--royale-burgundy) !important;
+}
+
+/* Discovery Promo Banners */
+.promo-discovery__card {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.promo-discovery__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(26, 28, 29, 0.12);
+}
+
+.promo-discovery__image {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.promo-discovery__card:hover .promo-discovery__image {
+  transform: scale(1.04);
+}
+
+/* Testimonial Cards Micro-Hover */
+.testimonials__card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.testimonials__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 28, 29, 0.08), 0 0 0 1px var(--royale-gold);
+}
+
+/* Blog Cards Micro-Hover */
+.fragrance-journal__card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.fragrance-journal__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 28, 29, 0.08), 0 0 0 1px var(--royale-taupe);
+}
+
+.fragrance-journal__image {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.fragrance-journal__card:hover .fragrance-journal__image {
+  transform: scale(1.05);
+}
+
+/* Authenticity Benefits Statement Section */
+.auth-benefits__item {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.auth-benefits__item:hover {
+  transform: translateY(-3px);
+}
+
+.auth-benefits__icon {
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.auth-benefits__item:hover .auth-benefits__icon {
+  transform: scale(1.12);
+}
+
+/* ==========================================================================
+   SCROLL REVEAL ANIMATIONS (Intersection Observer friendly)
+   ========================================================================== */
+
+@keyframes royaleFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.royale-fade-in {
+  animation: royaleFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced Motion Protection */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   ROYALE EMAIL SIGNUP (Picture 1 reference matching - Homepage Section Only)
+   ========================================================================== */
+
+#shopify-section-section_wtG9AR {
+  background-color: var(--royale-burgundy) !important;
+  background-image: url('email-signup-velvet-bg.jpg') !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  position: relative;
+  overflow: hidden;
+}
+
+#shopify-section-section_wtG9AR::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(104, 28, 37, 0.45) 0%, rgba(40, 8, 12, 0.82) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#shopify-section-section_wtG9AR .section {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+}
+
+#shopify-section-section_wtG9AR h1,
+#shopify-section-section_wtG9AR h2,
+#shopify-section-section_wtG9AR h3,
+#shopify-section-section_wtG9AR h4,
+#shopify-section-section_wtG9AR .h1,
+#shopify-section-section_wtG9AR .h2,
+#shopify-section-section_wtG9AR .h3 {
+  color: #FAF7F0 !important;
+  font-family: var(--font-heading--family) !important;
+  font-size: 28px !important;
+  line-height: 1.25 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  text-align: center !important;
+  margin-bottom: 10px !important;
+}
+
+@media screen and (max-width: 749px) {
+  #shopify-section-section_wtG9AR h1,
+  #shopify-section-section_wtG9AR h2,
+  #shopify-section-section_wtG9AR h3,
+  #shopify-section-section_wtG9AR .h1,
+  #shopify-section-section_wtG9AR .h2,
+  #shopify-section-section_wtG9AR .h3 {
+    font-size: 21px !important;
+    line-height: 1.3 !important;
+  }
+}
+
+#shopify-section-section_wtG9AR p {
+  color: rgba(250, 247, 240, 0.92) !important;
+  font-family: var(--font-body--family) !important;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 680px;
+  margin: 0 auto 20px;
+}
+
+/* Strict Footer Safety Reset - Never allow background image in footer */
+footer,
+.footer,
+.footer-content,
+.section-background:has(+ .section:has(.footer-content)),
+#shopify-section-footer_m9NzUG,
+[id*="shopify-section-footer"],
+[id*="footer"] {
+  background-image: none !important;
+}
+
+footer::before,
+.footer::before,
+.footer-content::before,
+#shopify-section-footer_m9NzUG::before,
+[id*="shopify-section-footer"]::before,
+[id*="footer"]::before {
+  content: none !important;
+  display: none !important;
+}
+
+#shopify-section-section_wtG9AR .email-signup-block {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+#shopify-section-section_wtG9AR .email-signup__input-group {
+  display: flex !important;
+  align-items: stretch !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+#shopify-section-section_wtG9AR .email-signup__input {
+  background-color: #FFFFFF !important;
+  color: #1A1C1D !important;
+  font-family: var(--font-body--family) !important;
+  font-size: 14px !important;
+  padding: 14px 18px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  flex: 1 1 auto !important;
+  outline: none !important;
+}
+
+#shopify-section-section_wtG9AR .email-signup__input::placeholder {
+  color: #7A7670 !important;
+  opacity: 1 !important;
+}
+
+#shopify-section-section_wtG9AR .email-signup__button {
+  background-color: var(--royale-burgundy) !important;
+  color: #FAF7F0 !important;
+  font-family: var(--font-body--family) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  padding: 14px 26px !important;
+  border: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+#shopify-section-section_wtG9AR .email-signup__button:hover {
+  background-color: var(--royale-burgundy-dark) !important;
+  color: var(--royale-gold-light) !important;
+}
+
+/* ==========================================================================
+   ROYALE REFINED LUXURY FOOTER
+   ========================================================================== */
+
+/* Headings in Footer: Elegant, small, uppercase, refined */
+.footer-content .menu__heading,
+.footer-content .menu__heading__default,
+.footer-content .menu__heading__accordion,
+.footer-content summary,
+.footer-content h2,
+.footer-content h3,
+.footer-content h4,
+.footer-content .h1,
+.footer-content .h2,
+.footer-content .h3,
+.footer-content .h4,
+.footer-content .h5,
+.footer-content .h6 {
+  font-family: var(--font-heading--family) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.12em !important;
+  color: var(--royale-charcoal) !important;
+  line-height: 1.4 !important;
+  cursor: default !important;
+}
+
+.footer-content .menu__heading,
+.footer-content summary,
+.footer-content h2,
+.footer-content h3,
+.footer-content h4 {
+  margin-bottom: 12px !important;
+}
+
+.footer-content summary {
+  list-style: none !important;
+}
+
+.footer-content summary::-webkit-details-marker {
+  display: none !important;
+}
+
+/* Footer Navigation Links */
+.footer-content .menu .details-content {
+  margin-block-start: 12px !important;
+}
+
+.footer-content ul.list-unstyled {
+  padding-left: 0 !important;
+  list-style: none !important;
+  margin: 0 !important;
+}
+
+.footer-content .menu__item {
+  margin-bottom: 10px !important;
+  margin-block-start: 0 !important;
+}
+
+.footer-content a,
+.footer-content .menu__link {
+  font-family: var(--font-body--family) !important;
+  font-size: 13px !important;
+  color: #555758 !important;
+  text-decoration: none !important;
+  transition: color 0.25s ease, transform 0.25s ease !important;
+}
+
+.footer-content a:hover,
+.footer-content .menu__link:hover {
+  color: var(--royale-burgundy) !important;
+  transform: translateX(2px);
+}
+
+/* Footer Email Signup Block */
+.footer-content .email-signup-block {
+  width: 100% !important;
+  max-width: 380px !important;
+  margin: 0 !important;
+}
+
+.footer-content .email-signup__form {
+  margin-top: 10px !important;
+  width: 100% !important;
+}
+
+.footer-content .email-signup__input-group,
+.footer-content .email-signup__input-group--integrated {
+  display: flex !important;
+  align-items: stretch !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  border-radius: 3px !important;
+  border: 1px solid var(--royale-taupe) !important;
+  background-color: #FFFFFF !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 380px !important;
+}
+
+.footer-content .email-signup__input {
+  background-color: #FFFFFF !important;
+  color: var(--royale-charcoal) !important;
+  font-family: var(--font-body--family) !important;
+  font-size: 13px !important;
+  padding: 10px 14px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  flex: 1 1 auto !important;
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
+
+.footer-content .email-signup__input::placeholder {
+  color: #8C827A !important;
+  opacity: 1 !important;
+  font-size: 13px !important;
+}
+
+.footer-content .email-signup__button,
+.footer-content .email-signup__input-group button {
+  background-color: var(--royale-burgundy) !important;
+  color: #FAF7F0 !important;
+  min-width: 56px !important;
+  padding: 10px 18px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  cursor: pointer !important;
+  transition: background-color 0.25s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.footer-content .email-signup__button svg,
+.footer-content .email-signup__input-group button svg,
+.footer-content .email-signup__button-icon {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  stroke-width: 0.5px !important;
+  display: block !important;
+  transform: scale(1.3) !important;
+  transform-origin: center center !important;
+}
+
+.footer-content .email-signup__button:hover,
+.footer-content .email-signup__input-group button:hover {
+  background-color: var(--royale-burgundy-dark) !important;
+  color: var(--royale-gold-light) !important;
+}
+
+/* ==========================================================================
+   ENHANCED LUXURY MICRO-ANIMATIONS & INTERACTIVITY
+   ========================================================================== */
+
+/* 1. Best Sellers Product Cards - Soft Golden Halo & Smooth Lift */
+.tabbed-products__card {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.45s ease !important;
+}
+
+.tabbed-products__card:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 16px 36px rgba(26, 28, 29, 0.08), 0 0 0 1px rgba(198, 161, 91, 0.45) !important;
+}
+
+.tabbed-products__image {
+  transition: opacity 0.35s ease !important;
+}
+
+.tabbed-products__card:hover .tabbed-products__image {
+  transform: none !important;
+}
+
+/* 2. Discovery Promo Banners - Cinematic Depth */
+.promo-banners__card {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  overflow: hidden;
+}
+
+.promo-banners__card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 20px 40px rgba(26, 28, 29, 0.12), 0 0 0 1px rgba(198, 161, 91, 0.4) !important;
+}
+
+.promo-banners__card .promo-banners__image {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.promo-banners__card:hover .promo-banners__image {
+  transform: scale(1.05) !important;
+}
+
+/* 3. Customer Testimonial Cards - Gentle Floating Lift */
+.reviews__card {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease !important;
+}
+
+.reviews__card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 14px 32px rgba(26, 28, 29, 0.07), 0 0 0 1px rgba(198, 161, 91, 0.3) !important;
+}
+
+/* 4. Fragrance Journal Blog Cards - Editorial Hover */
+.blog-posts__card {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.blog-posts__card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 36px rgba(26, 28, 29, 0.08), 0 0 0 1px rgba(198, 161, 91, 0.35) !important;
+}
+
+.blog-posts__card:hover .blog-posts__title {
+  color: var(--royale-burgundy) !important;
+  transition: color 0.3s ease;
+}
+
+.blog-posts__card .blog-posts__image {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.blog-posts__card:hover .blog-posts__image {
+  transform: scale(1.05) !important;
+}
+
+/* 5. Authenticity Benefits - Subtle Glow on Icons */
+.authenticity-benefits__item {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.authenticity-benefits__item:hover {
+  transform: translateY(-3px) !important;
+}
+
+.authenticity-benefits__item:hover .authenticity-benefits__icon svg {
+  transform: scale(1.12);
+  filter: drop-shadow(0 4px 12px rgba(198, 161, 91, 0.5));
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+}
+
+.authenticity-benefits__icon svg {
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+/* 6. Popular Brands Logo Area - Clean Hover */
+.logos__item {
+  transition: transform 0.35s ease, opacity 0.35s ease !important;
+}
+
+.logos__item:hover {
+  transform: scale(1.06) !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   Homepage collection blocks — separate white cards on ivory
+   Cause of “one big block”: white lived on full center-column panels with only
+   a slim sibling margin, so tall sections still read as a continuous slab.
+   Fix: isolate each .tabbed-products as an inset card with clear ivory gutters
+   on all sides (including between sections). Scoped to homepage instances only.
+   ========================================================================== */
+
+.shopify-section[id$='__collection_NfXk48'],
+.shopify-section[id$='__collection_fFfzAL'],
+.shopify-section[id$='__collection_hawas'],
+.shopify-section[id$='__collection_game_of_spades'],
+.shopify-section[id$='__collection_swiss_arabian'],
+.shopify-section[id$='__collection_6ibn8t'],
+.shopify-section[id$='__collection_LXdpFH'],
+.shopify-section[id$='__collection_bundles'] {
+  --royale-home-block-gap: 40px;
+  --royale-home-block-radius: 12px;
+  --royale-home-block-pad-x: 28px;
+  background: transparent;
+  margin: 0 0 var(--royale-home-block-gap);
+  /* Widen side gutters so ivory frames each card, matching the reference */
+  --page-margin: max(var(--royale-container-pad-desktop), 48px);
+}
+
+.shopify-section[id$='__collection_NfXk48'] .tabbed-products,
+.shopify-section[id$='__collection_fFfzAL'] .tabbed-products,
+.shopify-section[id$='__collection_hawas'] .tabbed-products,
+.shopify-section[id$='__collection_game_of_spades'] .tabbed-products,
+.shopify-section[id$='__collection_swiss_arabian'] .tabbed-products,
+.shopify-section[id$='__collection_6ibn8t'] .tabbed-products,
+.shopify-section[id$='__collection_LXdpFH'] .tabbed-products,
+.shopify-section[id$='__collection_bundles'] .tabbed-products {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--royale-container-max);
+  justify-self: center;
+  border-radius: var(--royale-home-block-radius);
+  /* Surface color stays on section.settings.section_bg (white cards). */
+  padding-inline: var(--royale-home-block-pad-x);
+}
+
+/* Content uses the card width; avoid double-subtracting side gutters */
+.shopify-section[id$='__collection_NfXk48'] .tabbed-products__container,
+.shopify-section[id$='__collection_fFfzAL'] .tabbed-products__container,
+.shopify-section[id$='__collection_hawas'] .tabbed-products__container,
+.shopify-section[id$='__collection_game_of_spades'] .tabbed-products__container,
+.shopify-section[id$='__collection_swiss_arabian'] .tabbed-products__container,
+.shopify-section[id$='__collection_6ibn8t'] .tabbed-products__container,
+.shopify-section[id$='__collection_LXdpFH'] .tabbed-products__container,
+.shopify-section[id$='__collection_bundles'] .tabbed-products__container {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+@media screen and (max-width: 749px) {
+  .shopify-section[id$='__collection_NfXk48'],
+  .shopify-section[id$='__collection_fFfzAL'],
+  .shopify-section[id$='__collection_hawas'],
+  .shopify-section[id$='__collection_game_of_spades'],
+  .shopify-section[id$='__collection_swiss_arabian'],
+  .shopify-section[id$='__collection_6ibn8t'],
+  .shopify-section[id$='__collection_LXdpFH'],
+  .shopify-section[id$='__collection_bundles'] {
+    --royale-home-block-gap: 24px;
+    --royale-home-block-radius: 10px;
+    --royale-home-block-pad-x: 16px;
+    --page-margin: max(var(--royale-container-pad-mobile), 16px);
+  }
+}
+

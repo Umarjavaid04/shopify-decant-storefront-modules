@@ -1,0 +1,291 @@
+/* ==========================================================================
+   ROYALE DECANTS — HOMEPAGE PRODUCT ROWS (all screen sizes)
+   Loaded on the homepage only (snippets/stylesheets.liquid).
+   "Collection" sections become full-bleed bands: compact header (eyebrow, title,
+   View all, arrows on desktop) over an edge-to-edge swipe row of product cards.
+   Card visuals themselves live in royale-ui.css (shared with collection pages).
+   The section's inline styles are ID-scoped, hence the !important flags.
+   ========================================================================== */
+
+.shopify-section[id*='__collection_'] {
+  --rd-row-gutter: 16px;
+
+  margin: 0 !important;
+}
+
+@media screen and (min-width: 750px) {
+  .shopify-section[id*='__collection_'] {
+    --rd-row-gutter: max(40px, calc((100vw - 1300px) / 2));
+  }
+}
+
+/* ---------- band shell ---------- */
+.shopify-section[id*='__collection_'] .tabbed-products {
+  grid-column: 1 / -1 !important; /* span the section grid's page-margin gutters */
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 30px 0 26px !important;
+  border-radius: 0 !important;
+  border-top: 1px solid rgb(217 207 192 / 0.55);
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__container {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__layout {
+  display: block !important;
+}
+
+/* ---------- header: eyebrow / title + View all (+ arrows on desktop) ---------- */
+.shopify-section[id*='__collection_'] .tabbed-products__top {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 6px 14px;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 0 16px !important;
+  padding: 0 var(--rd-row-gutter) !important;
+  text-align: left !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__eyebrow {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #a5803b !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__eyebrow::after {
+  display: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__heading {
+  grid-column: 1;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__heading,
+.shopify-section[id*='__collection_'] .tabbed-products__heading > * {
+  font-size: clamp(25px, 2.4vw, 34px) !important;
+  font-weight: 500 !important;
+  line-height: 1.12 !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__description {
+  display: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__view-all {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 0 3px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #681c28 !important;
+  font-size: 0 !important; /* long label stays as the accessible name; short label shown below */
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__view-all::before {
+  content: 'View all';
+  color: #681c28;
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: rgb(104 28 40 / 0.35);
+  text-underline-offset: 4px;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__view-all::after {
+  display: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__view-all > span {
+  color: #681c28;
+  font-size: 14px;
+}
+
+/* desktop arrows added by royale-row-feed.js */
+.royale-row-nav {
+  grid-column: 3;
+  grid-row: 2;
+  display: none;
+  gap: 8px;
+}
+
+.royale-row-nav__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #e6dfd4;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #681c28;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.royale-row-nav__btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.royale-row-nav__btn:hover:not(:disabled),
+.royale-row-nav__btn:focus-visible {
+  border-color: #681c28;
+  background: #681c28;
+  color: #ffffff;
+}
+
+.royale-row-nav__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media screen and (min-width: 750px) {
+  .royale-row-nav {
+    display: inline-flex;
+  }
+
+  .shopify-section[id*='__collection_'] .tabbed-products {
+    padding: 48px 0 40px !important;
+  }
+
+  .shopify-section[id*='__collection_'] .tabbed-products__top {
+    margin-bottom: 22px !important;
+  }
+
+  .shopify-section[id*='__collection_'] .tabbed-products__view-all {
+    margin-right: 10px !important;
+  }
+
+  .shopify-section[id*='__collection_'] .tabbed-products__view-all::before {
+    font-size: 14px;
+  }
+}
+
+/* ---------- edge-to-edge swipe row ---------- */
+.shopify-section[id*='__collection_'] .tabbed-products__tabs {
+  padding: 0 var(--rd-row-gutter) !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__carousel {
+  position: relative;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__carousel-nav,
+.shopify-section[id*='__collection_'] .tabbed-products__dots {
+  display: none !important;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__track {
+  display: flex !important;
+  gap: 10px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 2px var(--rd-row-gutter) 12px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rd-row-gutter);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  transform: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__track::-webkit-scrollbar {
+  display: none;
+}
+
+.shopify-section[id*='__collection_'] .tabbed-products__card {
+  flex: 0 0 44% !important;
+  width: 44% !important;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal !important;
+}
+
+@media screen and (min-width: 750px) {
+  /* desktop: the row stays inside the page width (aligned with its heading), not edge to edge */
+  .shopify-section[id*='__collection_'] .tabbed-products__track {
+    gap: 16px !important;
+    margin: -4px var(--rd-row-gutter) 0 !important;
+    padding: 6px 0 16px !important;
+    scroll-padding-inline: 0;
+  }
+
+  /* exactly 4 cards across the container (5 on wide screens); arrows/scroll reveal the rest */
+  .shopify-section[id*='__collection_'] .tabbed-products__card {
+    flex: 0 0 calc((100% - 48px) / 4) !important;
+    width: calc((100% - 48px) / 4) !important;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .shopify-section[id*='__collection_'] .tabbed-products__card {
+    flex: 0 0 calc((100% - 64px) / 5) !important;
+    width: calc((100% - 64px) / 5) !important;
+  }
+}
+
+/* fresh cards from the endless feed fade in */
+.royale-feed-card--new {
+  animation: rd-feed-in 0.45s ease both;
+}
+
+@keyframes rd-feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royale-feed-card--new {
+    animation: none;
+  }
+}
+
+/* reviews strip sits flush between bands */
+.royale-reviews-strip {
+  margin-block-end: 0;
+}
+
+/* bundle / discovery-set cards (no size pills) stretch to the same height as the other cards in a row */ .shopify-section[id*='__collection_'] .tabbed-products__track { align-items: stretch !important; } .shopify-section[id*='__collection_'] .tabbed-products__card { height: auto !important; align-self: stretch !important; }

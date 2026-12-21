@@ -1,0 +1,37 @@
+{%- doc -%}
+  Shared applicability check for Royale Decants PDP trust/promise copy.
+  Echoes "1" when the product is a non-bundle decant/sample; otherwise empty.
+
+  @param {product} product - Product to evaluate
+
+  @example
+  {% capture applicable %}{% render 'royale-decant-applicable', product: product %}{% endcapture %}
+  {% if applicable == '1' %}…{% endif %}
+{%- enddoc -%}
+
+{% liquid
+  assign applicable = false
+  if product != blank
+    assign title_down = product.title | downcase
+    assign type_down = product.type | downcase
+    assign tags_down = product.tags | join: ' ' | downcase
+
+    assign is_bundle = false
+    if title_down contains 'bundle' or type_down contains 'bundle' or tags_down contains 'bundle' or title_down contains 'discovery' or type_down contains 'discovery' or tags_down contains 'discovery'
+      assign is_bundle = true
+    endif
+
+    assign is_decant = false
+    if title_down contains 'decant' or type_down contains 'decant' or tags_down contains 'decant' or title_down contains 'sample' or type_down contains 'sample' or tags_down contains 'sample'
+      assign is_decant = true
+    endif
+
+    if is_decant and is_bundle == false
+      assign applicable = true
+    endif
+  endif
+
+  if applicable
+    echo '1'
+  endif
+%}

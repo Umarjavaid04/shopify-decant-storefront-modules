@@ -1,0 +1,135 @@
+{%- doc -%}
+  Compact, aligned trust row shown directly under the checkout buttons
+  (cart drawer) or under the cart summary (cart page).
+
+  @param {string} [context] - 'drawer' or 'page'
+{%- enddoc -%}
+
+{%- liquid
+  assign context_class = context | default: 'drawer'
+-%}
+
+<aside
+  class="cart-trust cart-trust--{{ context_class }}"
+  data-cart-trust
+  aria-label="Shopping guarantees"
+>
+  <ul class="cart-trust__list" role="list">
+    <li class="cart-trust__item">
+      <span class="cart-trust__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false">
+          <rect x="5" y="10.5" width="14" height="9.75" rx="2" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M8.25 10.5V8a3.75 3.75 0 0 1 7.5 0v2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="12" cy="15.25" r="1.35" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="cart-trust__label">Secure Checkout</span>
+    </li>
+    <li class="cart-trust__item">
+      <span class="cart-trust__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false">
+          <path d="M12 3.25 18.5 5.6v5.55c0 4.15-2.7 7.55-6.5 8.85-3.8-1.3-6.5-4.7-6.5-8.85V5.6L12 3.25Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="m8.9 11.9 2.2 2.2 4-4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="cart-trust__label">100% Authentic</span>
+    </li>
+    <li class="cart-trust__item">
+      <span class="cart-trust__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" focusable="false">
+          <path d="M2.75 6.75h10.5v9H2.75z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M13.25 9.75h4l3 3.25v2.75h-7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <circle cx="6.75" cy="17.75" r="1.75" fill="#fff" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="16.75" cy="17.75" r="1.75" fill="#fff" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <span class="cart-trust__label">Ships in 1 Business Day</span>
+    </li>
+  </ul>
+</aside>
+
+{% stylesheet %}
+  .cart-trust {
+    --cart-trust-icon: #681c28;
+    --cart-trust-text: #4a4541;
+    --cart-trust-rule: #e4d9cb;
+
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cart-trust--page {
+    margin-block: 0.85rem 0.25rem;
+  }
+
+  .cart-trust__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cart-trust__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0.1rem 0.2rem;
+  }
+
+  .cart-trust__item + .cart-trust__item {
+    border-inline-start: 1px solid var(--cart-trust-rule);
+  }
+
+  .cart-trust__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 0.95rem;
+    height: 0.95rem;
+    color: var(--cart-trust-icon);
+  }
+
+  .cart-trust__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cart-trust__label {
+    min-width: 0;
+    color: var(--cart-trust-text);
+    font-family: var(--font-body--family, sans-serif);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 420px) {
+    .cart-trust__item {
+      gap: 0.25rem;
+      padding-inline: 0.1rem;
+    }
+
+    .cart-trust__label {
+      font-size: 0.625rem;
+      line-height: 1.15;
+      white-space: normal;
+      text-align: left;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    .cart-trust__icon {
+      width: 0.85rem;
+      height: 0.85rem;
+    }
+  }
+{% endstylesheet %}
